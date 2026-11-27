@@ -2,7 +2,6 @@ package com.hyeok.recipebook.data.repository
 
 import com.hyeok.recipebook.data.database.model.RecipeDetailsModel
 import com.hyeok.recipebook.data.database.model.RecipeRecommendationModel
-import com.hyeok.recipebook.presentation.recipe.detail.records.RecipeRecordUiModel
 import com.hyeok.recipebook.presentation.recipe.edit.model.RecipeEditUiModel
 import com.hyeok.recipebook.presentation.recipe.list.RecipeItemUiModel
 import com.hyeok.recipebook.presentation.recipe.model.RecipeUiModel
@@ -22,7 +21,13 @@ interface RecipeRepository {
 
     suspend fun addRecipe(recipe: RecipeEditUiModel): Result<Long>
 
-    suspend fun addRecipeRecord(recipeId: Long, record: RecipeRecordUiModel): Result<Unit>
+    suspend fun addRecipeRecord(
+        recipeId: Long,
+        title: String,
+        cookedAt: Long,
+        description: String,
+        score: Int
+    ): Result<Unit>
 
     suspend fun removeRecipe(recipeId: Long): Result<Unit>
 

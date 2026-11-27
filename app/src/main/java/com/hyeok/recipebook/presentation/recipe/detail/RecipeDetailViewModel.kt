@@ -55,10 +55,13 @@ class RecipeDetailViewModel @AssistedInject constructor(
 
     fun addRecord(newRecord: RecipeRecordUiModel) {
         viewModelScope.launch {
-            recipeRepository.addRecipeRecord(_recipeId.value, newRecord)
-                .onFailure {
-                    Timber.d("Fail to save recipe. exception: $it")
-                }
+            recipeRepository.addRecipeRecord(
+                recipeId = _recipeId.value,
+                title = newRecord.title,
+                cookedAt = newRecord.cookedAt.toEpochDays(),
+                description = newRecord.description,
+                score = newRecord.score,
+            )
         }
     }
 

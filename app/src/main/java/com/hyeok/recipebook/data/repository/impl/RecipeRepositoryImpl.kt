@@ -2,13 +2,13 @@ package com.hyeok.recipebook.data.repository.impl
 
 import com.hyeok.recipebook.data.database.model.RecipeDetailsModel
 import com.hyeok.recipebook.data.database.model.RecipeRecommendationModel
+import com.hyeok.recipebook.data.database.model.RecipeRecordModel
 import com.hyeok.recipebook.data.database.model.RecommendationReason
 import com.hyeok.recipebook.data.database.model.toModel
 import com.hyeok.recipebook.data.database.model.toUiModel
 import com.hyeok.recipebook.data.repository.RecipeRepository
 import com.hyeok.recipebook.data.source.IngredientLocalDataSource
 import com.hyeok.recipebook.data.source.RecipeLocalDataSource
-import com.hyeok.recipebook.presentation.recipe.detail.records.RecipeRecordUiModel
 import com.hyeok.recipebook.presentation.recipe.edit.model.RecipeEditUiModel
 import com.hyeok.recipebook.presentation.recipe.list.RecipeItemUiModel
 import com.hyeok.recipebook.presentation.recipe.model.RecipeUiModel
@@ -88,10 +88,22 @@ class RecipeRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun addRecipeRecord(recipeId: Long, record: RecipeRecordUiModel): Result<Unit> = runCatching {
+    override suspend fun addRecipeRecord(
+        recipeId: Long,
+        title: String,
+        cookedAt: Long,
+        description: String,
+        score: Int
+    ): Result<Unit> = runCatching {
         recipeLocalDataSource.addRecipeRecord(
             recipeId = recipeId,
-            record = record.toModel()
+            record = RecipeRecordModel(
+                id = 0,
+                cookedAt = cookedAt,
+                title = title,
+                description = description,
+                score = score,
+            )
         )
     }
 
