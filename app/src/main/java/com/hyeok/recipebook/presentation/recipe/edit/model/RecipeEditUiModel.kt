@@ -1,6 +1,8 @@
 package com.hyeok.recipebook.presentation.recipe.edit.model
 
 import androidx.compose.runtime.Stable
+import com.hyeok.recipebook.data.database.model.RecipeEditModel
+import com.hyeok.recipebook.data.database.model.toModel
 import com.hyeok.recipebook.presentation.recipe.detail.records.RecipeRecordUiModel
 import com.hyeok.recipebook.presentation.recipe.detail.step.RecipeStepUiModel
 
@@ -23,3 +25,12 @@ data class RecipeEditUiModel(
         )
     }
 }
+
+fun RecipeEditUiModel.toModel() = RecipeEditModel(
+    name = name,
+    cookingTime = cookingTime,
+    photoUrl = photoUrl,
+    ingredients = ingredients.map { it.toModel() },
+    steps = steps.map { it.toModel() },
+    records = cookingRecords.map { it.toModel() },
+)

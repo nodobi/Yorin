@@ -191,27 +191,28 @@ interface RecipeDao {
 
     @Transaction
     suspend fun updateRecipeWithDetails(
+        recipeId: Long,
         recipe: RecipeEditModel,
         weightUnitMap: Map<String, Long>
     ) {
         updateRecipe(
-            id = recipe.id,
+            id = recipeId,
             name = recipe.name,
             cookingTime = recipe.cookingTime,
             photoUrl = recipe.photoUrl
         )
 
         replaceRecipeIngredients(
-            recipeId = recipe.id,
-            ingredients = recipe.ingredients.toEntities(recipe.id, weightUnitMap)
+            recipeId = recipeId,
+            ingredients = recipe.ingredients.toEntities(recipeId, weightUnitMap)
         )
         replaceRecipeSteps(
-            recipeId = recipe.id,
-            steps = recipe.steps.toEntities(recipe.id)
+            recipeId = recipeId,
+            steps = recipe.steps.toEntities(recipeId)
         )
         replaceRecipeRecords(
-            recipeId = recipe.id,
-            records = recipe.records.toEntities(recipe.id)
+            recipeId = recipeId,
+            records = recipe.records.toEntities(recipeId)
         )
     }
 }

@@ -1,15 +1,14 @@
 package com.hyeok.recipebook.data.repository.impl
 
 import com.hyeok.recipebook.data.database.model.RecipeDetailsModel
+import com.hyeok.recipebook.data.database.model.RecipeEditModel
 import com.hyeok.recipebook.data.database.model.RecipeRecommendationModel
 import com.hyeok.recipebook.data.database.model.RecipeRecordModel
 import com.hyeok.recipebook.data.database.model.RecommendationReason
-import com.hyeok.recipebook.data.database.model.toModel
 import com.hyeok.recipebook.data.database.model.toUiModel
 import com.hyeok.recipebook.data.repository.RecipeRepository
 import com.hyeok.recipebook.data.source.IngredientLocalDataSource
 import com.hyeok.recipebook.data.source.RecipeLocalDataSource
-import com.hyeok.recipebook.presentation.recipe.edit.model.RecipeEditUiModel
 import com.hyeok.recipebook.presentation.recipe.list.RecipeItemUiModel
 import com.hyeok.recipebook.presentation.recipe.model.RecipeUiModel
 import com.hyeok.recipebook.presentation.util.DateTimeUtil
@@ -70,21 +69,18 @@ class RecipeRepositoryImpl @Inject constructor(
 
     override suspend fun updateRecipe(
         recipeId: Long,
-        recipe: RecipeEditUiModel
+        editModel: RecipeEditModel
     ): Result<Long> = runCatching {
         recipeLocalDataSource.updateRecipe(
-            recipe.toModel(
-                recipeId = recipeId
-            )
+            recipeId = recipeId,
+            recipeEditModel = editModel
         )
     }
 
-    override suspend fun addRecipe(
-        recipe: RecipeEditUiModel
-    ): Result<Long> = runCatching {
+    override suspend fun addRecipe(editModel: RecipeEditModel): Result<Long> = runCatching {
         recipeLocalDataSource.addRecipe(
-            recipe.toModel(),
-            DateTimeUtil.currentLocalDate().toEpochDays()
+            recipeEditModel = editModel,
+            registerDate = DateTimeUtil.currentLocalDate().toEpochDays()
         )
     }
 

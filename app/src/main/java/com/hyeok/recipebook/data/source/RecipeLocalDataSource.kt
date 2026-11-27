@@ -144,6 +144,7 @@ class RecipeLocalDataSource @Inject constructor(
     }
 
     suspend fun updateRecipe(
+        recipeId: Long,
         recipeEditModel: RecipeEditModel
     ): Long {
         val weightUnitMap = weightUnitDao.getAllUnits().associate { (id, unit) ->
@@ -151,11 +152,12 @@ class RecipeLocalDataSource @Inject constructor(
         }
 
         recipeDao.updateRecipeWithDetails(
+            recipeId = recipeId,
             recipe = recipeEditModel,
             weightUnitMap = weightUnitMap,
         )
 
-        return recipeEditModel.id
+        return recipeId
     }
 
     suspend fun addRecipeRecord(recipeId: Long, record: RecipeRecordModel) {

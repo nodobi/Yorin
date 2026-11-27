@@ -6,6 +6,7 @@ import com.hyeok.recipebook.data.repository.RecipeRepository
 import com.hyeok.recipebook.presentation.recipe.RecipeEditNavKey
 import com.hyeok.recipebook.presentation.recipe.edit.model.RecipeEditUiModel
 import com.hyeok.recipebook.presentation.recipe.edit.model.toEditUiModel
+import com.hyeok.recipebook.presentation.recipe.edit.model.toModel
 import com.hyeok.recipebook.presentation.recipe.edit.state.RecipeEditUiState
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -82,16 +83,17 @@ class RecipeEditViewModel @AssistedInject constructor(
 
         viewModelScope.launch {
             val recipeId = _recipeId.value
+            val editModel = editUiModel.toModel()
 
             if (recipeId == null) {
-                recipeRepository.addRecipe(editUiModel)
+                recipeRepository.addRecipe(editModel)
                     .onSuccess {
                         _recipeId.value = it
                     }
             } else {
                 recipeRepository.updateRecipe(
                     recipeId = recipeId,
-                    recipe = editUiModel
+                    editModel = editModel
                 )
             }.onFailure { reason ->
                 _isSaving.value = false
