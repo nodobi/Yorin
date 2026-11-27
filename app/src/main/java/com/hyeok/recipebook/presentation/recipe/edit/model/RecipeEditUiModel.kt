@@ -2,9 +2,10 @@ package com.hyeok.recipebook.presentation.recipe.edit.model
 
 import androidx.compose.runtime.Stable
 import com.hyeok.recipebook.data.database.model.RecipeEditModel
-import com.hyeok.recipebook.data.database.model.toModel
 import com.hyeok.recipebook.presentation.recipe.detail.records.RecipeRecordUiModel
+import com.hyeok.recipebook.presentation.recipe.detail.records.toModel
 import com.hyeok.recipebook.presentation.recipe.detail.step.RecipeStepUiModel
+import com.hyeok.recipebook.presentation.recipe.detail.step.toModel
 
 @Stable
 data class RecipeEditUiModel(

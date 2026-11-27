@@ -1,8 +1,17 @@
 package com.hyeok.recipebook.presentation.recipe.model
 
+import com.hyeok.recipebook.data.database.model.RecipeDetailsModel
+import com.hyeok.recipebook.data.database.model.RecipeRecordModel
+import com.hyeok.recipebook.data.database.model.RecipeStepModel
 import com.hyeok.recipebook.presentation.recipe.detail.ingredients.RecipeIngredientUiModel
+import com.hyeok.recipebook.presentation.recipe.detail.ingredients.toModel
+import com.hyeok.recipebook.presentation.recipe.detail.ingredients.toUiModel
 import com.hyeok.recipebook.presentation.recipe.detail.records.RecipeRecordUiModel
+import com.hyeok.recipebook.presentation.recipe.detail.records.toModel
+import com.hyeok.recipebook.presentation.recipe.detail.records.toUiModel
 import com.hyeok.recipebook.presentation.recipe.detail.step.RecipeStepUiModel
+import com.hyeok.recipebook.presentation.recipe.detail.step.toModel
+import com.hyeok.recipebook.presentation.recipe.detail.step.toUiModel
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -62,3 +71,26 @@ data class RecipeUiModel(
         )
     }
 }
+
+fun RecipeDetailsModel.toUiModel(stockQuantity: Map<String, Int>) = RecipeUiModel(
+    id = id,
+    name = name,
+    registerDate = LocalDate.fromEpochDays(registerDate),
+    cookingTime = cookingTime,
+    averageScore = averageScore,
+    photoUrl = photoUrl,
+    ingredients = ingredients.map { ingredient -> ingredient.toUiModel(stockQuantity[ingredient.name] ?: 0) },
+    steps = steps.map(RecipeStepModel::toUiModel),
+    cookingRecords = records.map(RecipeRecordModel::toUiModel)
+)
+
+fun RecipeUiModel.toModel() = RecipeDetailsModel(
+    id = id,
+    name = name,
+    registerDate = registerDate.toEpochDays(),
+    cookingTime = cookingTime,
+    photoUrl = photoUrl,
+    ingredients = ingredients.map { it.toModel() },
+    steps = steps.map { it.toModel() },
+    records = cookingRecords.map { it.toModel() }
+)

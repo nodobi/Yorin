@@ -11,6 +11,7 @@ import com.hyeok.recipebook.data.source.IngredientLocalDataSource
 import com.hyeok.recipebook.data.source.RecipeLocalDataSource
 import com.hyeok.recipebook.presentation.recipe.list.RecipeItemUiModel
 import com.hyeok.recipebook.presentation.recipe.model.RecipeUiModel
+import com.hyeok.recipebook.presentation.recipe.model.toUiModel
 import com.hyeok.recipebook.presentation.util.DateTimeUtil
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch

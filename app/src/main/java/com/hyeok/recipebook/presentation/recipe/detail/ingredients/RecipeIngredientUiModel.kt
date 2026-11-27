@@ -1,5 +1,7 @@
 package com.hyeok.recipebook.presentation.recipe.detail.ingredients
 
+import com.hyeok.recipebook.data.database.model.RecipeIngredientModel
+
 /**
  * 레시피 화면의 재료 데이터를 갖는 UiModel
  *
@@ -36,3 +38,18 @@ data class RecipeIngredientUiModel(
         )
     }
 }
+
+fun RecipeIngredientModel.toUiModel(stockQuantity: Int) = RecipeIngredientUiModel(
+    id = id,
+    name = name,
+    unit = weightUnit,
+    requireQuantity = requireQuantity,
+    stockQuantity = stockQuantity
+)
+
+fun RecipeIngredientUiModel.toModel() = RecipeIngredientModel(
+    id = id,
+    name = name,
+    weightUnit = unit,
+    requireQuantity = requireQuantity
+)
