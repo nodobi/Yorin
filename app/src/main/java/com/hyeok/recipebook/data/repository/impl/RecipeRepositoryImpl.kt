@@ -1,7 +1,7 @@
 package com.hyeok.recipebook.data.repository.impl
 
-import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeEditModel
+import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeRecommendationModel
 import com.hyeok.recipebook.data.database.model.RecipeRecordModel
 import com.hyeok.recipebook.data.database.model.RecommendationReason
@@ -67,6 +67,9 @@ class RecipeRepositoryImpl @Inject constructor(
         .catch {
             Result.failure<RecipeUiModel>(it)
         }
+
+    override fun getRecipeById(recipeId: Long): Flow<RecipeModel?> = recipeLocalDataSource
+        .getRecipesWithDetailsById(recipeId)
 
     override suspend fun updateRecipe(
         recipeId: Long,

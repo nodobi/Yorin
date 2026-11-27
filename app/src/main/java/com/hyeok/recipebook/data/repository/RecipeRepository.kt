@@ -1,7 +1,7 @@
 package com.hyeok.recipebook.data.repository
 
-import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeEditModel
+import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeRecommendationModel
 import com.hyeok.recipebook.presentation.recipe.list.RecipeItemUiModel
 import com.hyeok.recipebook.presentation.recipe.model.RecipeUiModel
@@ -16,6 +16,8 @@ interface RecipeRepository {
     fun getRecipesSummaries(): Flow<Result<List<RecipeItemUiModel>>>
 
     fun getRecipeDetailsById(recipeId: Long): Flow<Result<RecipeUiModel?>>
+
+    fun getRecipeById(recipeId: Long): Flow<RecipeModel?>
 
     suspend fun updateRecipe(
         recipeId: Long,
