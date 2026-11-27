@@ -3,7 +3,7 @@ package com.hyeok.recipebook.data.source
 import com.hyeok.recipebook.data.database.dao.RecipeDao
 import com.hyeok.recipebook.data.database.dao.WeightUnitDao
 import com.hyeok.recipebook.data.database.entity.RecipeRecordEntity
-import com.hyeok.recipebook.data.database.model.RecipeDetailsModel
+import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeEditModel
 import com.hyeok.recipebook.data.database.model.RecipeIngredientModel
 import com.hyeok.recipebook.data.database.model.RecipeRecordModel
@@ -21,9 +21,9 @@ class RecipeLocalDataSource @Inject constructor(
 
     fun getRecipesSummaries(): Flow<List<RecipeSummaryModel>> = recipeDao.getRecipesSummaries()
 
-    suspend fun getRecipesWithDetails(): List<RecipeDetailsModel> = recipeDao.getRecipeWithDetails()
+    suspend fun getRecipesWithDetails(): List<RecipeModel> = recipeDao.getRecipeWithDetails()
         .map { (recipe, ingredients, steps, records) ->
-            RecipeDetailsModel(
+            RecipeModel(
                 id = recipe.id,
                 name = recipe.name,
                 registerDate = recipe.registerDate,
@@ -56,10 +56,10 @@ class RecipeLocalDataSource @Inject constructor(
             )
         }
 
-    fun getRecipesWithDetailsById(recipeId: Long): Flow<RecipeDetailsModel?> = recipeDao.getRecipeWithDetailsByRecipeId(recipeId)
+    fun getRecipesWithDetailsById(recipeId: Long): Flow<RecipeModel?> = recipeDao.getRecipeWithDetailsByRecipeId(recipeId)
         .map {
             it?.let { (recipe, ingredients, steps, records) ->
-                RecipeDetailsModel(
+                RecipeModel(
                     id = recipe.id,
                     name = recipe.name,
                     registerDate = recipe.registerDate,
@@ -93,9 +93,9 @@ class RecipeLocalDataSource @Inject constructor(
             }
         }
 
-    suspend fun getRecentlyCookedRecipes(limit: Int): List<RecipeDetailsModel> = recipeDao.getRecentlyCookedRecipes(limit)
+    suspend fun getRecentlyCookedRecipes(limit: Int): List<RecipeModel> = recipeDao.getRecentlyCookedRecipes(limit)
         .map { (recipe, ingredients, steps, records) ->
-            RecipeDetailsModel(
+            RecipeModel(
                 id = recipe.id,
                 name = recipe.name,
                 registerDate = recipe.registerDate,

@@ -1,6 +1,6 @@
 package com.hyeok.recipebook.data.repository.impl
 
-import com.hyeok.recipebook.data.database.model.RecipeDetailsModel
+import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeEditModel
 import com.hyeok.recipebook.data.database.model.RecipeRecommendationModel
 import com.hyeok.recipebook.data.database.model.RecipeRecordModel
@@ -159,7 +159,7 @@ class RecipeRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getReadyToCookRecipes(limit: Int): Result<List<RecipeDetailsModel>> = runCatching {
+    override suspend fun getReadyToCookRecipes(limit: Int): Result<List<RecipeModel>> = runCatching {
         val recipes = recipeLocalDataSource.getRecipesWithDetails()
         val ingredients = ingredientLocalDataSource.getIngredients().first()
 
@@ -181,7 +181,7 @@ class RecipeRepositoryImpl @Inject constructor(
         }.take(limit)
     }
 
-    override suspend fun getRecentlyCookedRecipes(limit: Int): Result<List<RecipeDetailsModel>> = runCatching {
+    override suspend fun getRecentlyCookedRecipes(limit: Int): Result<List<RecipeModel>> = runCatching {
         recipeLocalDataSource.getRecentlyCookedRecipes(limit)
     }
 }

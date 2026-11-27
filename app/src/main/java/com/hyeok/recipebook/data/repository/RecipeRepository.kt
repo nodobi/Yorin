@@ -1,6 +1,6 @@
 package com.hyeok.recipebook.data.repository
 
-import com.hyeok.recipebook.data.database.model.RecipeDetailsModel
+import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeEditModel
 import com.hyeok.recipebook.data.database.model.RecipeRecommendationModel
 import com.hyeok.recipebook.presentation.recipe.list.RecipeItemUiModel
@@ -36,7 +36,7 @@ interface RecipeRepository {
 
     fun getRecipeRecommendationsStream(): Flow<RecipeRecommendationModel>
 
-    suspend fun getReadyToCookRecipes(limit: Int): Result<List<RecipeDetailsModel>>
+    suspend fun getReadyToCookRecipes(limit: Int): Result<List<RecipeModel>>
 
-    suspend fun getRecentlyCookedRecipes(limit: Int): Result<List<RecipeDetailsModel>>
+    suspend fun getRecentlyCookedRecipes(limit: Int): Result<List<RecipeModel>>
 }

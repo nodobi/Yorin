@@ -1,6 +1,6 @@
 package com.hyeok.recipebook.data.database.model
 
-data class RecipeDetailsModel(
+data class RecipeModel(
     val id: Long = 0,
     val name: String,
     val registerDate: Long,

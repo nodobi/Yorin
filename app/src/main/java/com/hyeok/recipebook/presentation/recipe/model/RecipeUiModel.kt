@@ -1,6 +1,6 @@
 package com.hyeok.recipebook.presentation.recipe.model
 
-import com.hyeok.recipebook.data.database.model.RecipeDetailsModel
+import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeRecordModel
 import com.hyeok.recipebook.data.database.model.RecipeStepModel
 import com.hyeok.recipebook.presentation.recipe.detail.ingredients.RecipeIngredientUiModel
@@ -72,7 +72,7 @@ data class RecipeUiModel(
     }
 }
 
-fun RecipeDetailsModel.toUiModel(stockQuantity: Map<String, Int>) = RecipeUiModel(
+fun RecipeModel.toUiModel(stockQuantity: Map<String, Int>) = RecipeUiModel(
     id = id,
     name = name,
     registerDate = LocalDate.fromEpochDays(registerDate),
@@ -84,7 +84,7 @@ fun RecipeDetailsModel.toUiModel(stockQuantity: Map<String, Int>) = RecipeUiMode
     cookingRecords = records.map(RecipeRecordModel::toUiModel)
 )
 
-fun RecipeUiModel.toModel() = RecipeDetailsModel(
+fun RecipeUiModel.toModel() = RecipeModel(
     id = id,
     name = name,
     registerDate = registerDate.toEpochDays(),
