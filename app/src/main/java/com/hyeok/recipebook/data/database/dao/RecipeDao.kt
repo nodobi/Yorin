@@ -143,6 +143,7 @@ interface RecipeDao {
     )
     fun getRecipesSummaries(): Flow<List<RecipeSummaryModel>>
 
+    @Transaction
     @Query("SELECT * From recipe")
     suspend fun getRecipeWithDetails(): List<RecipeWithDetailsRecord>
 
