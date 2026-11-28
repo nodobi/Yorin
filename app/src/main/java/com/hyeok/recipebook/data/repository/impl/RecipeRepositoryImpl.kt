@@ -13,6 +13,7 @@ import com.hyeok.recipebook.data.source.RecipeLocalDataSource
 import com.hyeok.recipebook.presentation.util.DateTimeUtil
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
@@ -28,8 +29,25 @@ class RecipeRepositoryImpl @Inject constructor(
         recipeLocalDataSource.getRecipeCount()
     }
 
-    override suspend fun getRecipesByIngredient(ingredientId: Long): List<RecipeSummaryModel> {
-        TODO("Not yet implemented")
+    override suspend fun getRecipeSummariesByIngredient(ingredientId: Long): List<RecipeSummaryModel> {
+        val ingredient = ingredientLocalDataSource.getIngredient(ingredientId).firstOrNull()
+
+        return if(ingredient == null) emptyList()
+        else {
+            recipeLocalDataSource.getRecipeByIngredient(
+                ingredientName = ingredient.name
+            ).map {
+                RecipeSummaryModel(
+                    id = it.id,
+                    name = it.name,
+                    registerDate = it.registerDate,
+                    cookingTime = it.cookingTime,
+                    photoUrl = it.photoUrl,
+                    rawIngredients = it.ingredients.joinToString { it.name },
+                    averageScore = it.averageScore
+                )
+            }
+        }
     }
 
     override fun getRecipesSummaries(): Flow<List<RecipeSummaryModel>> = recipeLocalDataSource

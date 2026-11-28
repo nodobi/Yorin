@@ -11,7 +11,7 @@ interface RecipeRepository {
 
     suspend fun getRecipeCount(): Result<Int>
 
-    suspend fun getRecipesByIngredient(ingredientId: Long): List<RecipeSummaryModel>
+    suspend fun getRecipeSummariesByIngredient(ingredientId: Long): List<RecipeSummaryModel>
 
     fun getRecipesSummaries(): Flow<List<RecipeSummaryModel>>
 

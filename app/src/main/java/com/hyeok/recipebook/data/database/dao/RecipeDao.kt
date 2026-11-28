@@ -130,7 +130,10 @@ interface RecipeDao {
             r.registerDate AS registerDate,
             r.cookingTime AS cookingTime,
             r.photoUrl AS photoUrl,
-            GROUP_CONCAT(DISTINCT ri.name) AS rawIngredients,
+            (
+                SELECT GROUP_CONCAT(name, char(44, 32))
+                FROM (SELECT DISTINCT name FROM recipe_ingredient WHERE recipeId = r.id)
+            ) AS rawIngredients,
             COALESCE((
                 SELECT AVG(rr.score)
                 FROM recipe_record rr
@@ -150,6 +153,20 @@ interface RecipeDao {
     @Transaction
     @Query("SELECT * FROM recipe WHERE id = :id")
     fun getRecipeWithDetailsByRecipeId(id: Long): Flow<RecipeWithDetailsRecord?>
+
+    @Transaction
+    @Query(
+        """
+        SELECT r.*
+        FROM recipe r
+        WHERE EXISTS (
+            SELECT 1
+            FROM recipe_ingredient ri
+            WHERE ri.recipeId = r.id AND ri.name = :ingredientName
+        )
+    """
+    )
+    suspend fun getRecipeByIngredientName(ingredientName: String): List<RecipeWithDetailsRecord>
 
     @Transaction
     @Query(
