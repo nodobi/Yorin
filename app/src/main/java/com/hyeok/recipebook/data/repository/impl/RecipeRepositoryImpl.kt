@@ -5,18 +5,15 @@ import com.hyeok.recipebook.data.database.model.RecipeIngredientModel
 import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeRecommendationModel
 import com.hyeok.recipebook.data.database.model.RecipeRecordModel
+import com.hyeok.recipebook.data.database.model.RecipeSummaryModel
 import com.hyeok.recipebook.data.database.model.RecommendationReason
 import com.hyeok.recipebook.data.repository.RecipeRepository
 import com.hyeok.recipebook.data.source.IngredientLocalDataSource
 import com.hyeok.recipebook.data.source.RecipeLocalDataSource
-import com.hyeok.recipebook.presentation.recipe.list.RecipeItemUiModel
-import com.hyeok.recipebook.presentation.recipe.list.toUiModel
 import com.hyeok.recipebook.presentation.util.DateTimeUtil
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import javax.inject.Inject
@@ -31,22 +28,12 @@ class RecipeRepositoryImpl @Inject constructor(
         recipeLocalDataSource.getRecipeCount()
     }
 
-    override suspend fun getRecipesByIngredient(ingredientId: Long): Result<List<RecipeItemUiModel>> {
+    override suspend fun getRecipesByIngredient(ingredientId: Long): List<RecipeSummaryModel> {
         TODO("Not yet implemented")
     }
 
-    override fun getRecipesSummaries(): Flow<Result<List<RecipeItemUiModel>>> = recipeLocalDataSource
+    override fun getRecipesSummaries(): Flow<List<RecipeSummaryModel>> = recipeLocalDataSource
         .getRecipesSummaries()
-        .map { summaries ->
-            summaries.map {
-                it.toUiModel()
-            }.let {
-                Result.success(it)
-            }
-        }
-        .catch {
-            Result.failure<List<RecipeItemUiModel>>(it)
-        }
 
     override fun getRecipeById(recipeId: Long): Flow<RecipeModel?> = recipeLocalDataSource
         .getRecipesWithDetailsById(recipeId)

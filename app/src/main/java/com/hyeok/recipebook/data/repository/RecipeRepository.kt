@@ -4,16 +4,16 @@ import com.hyeok.recipebook.data.database.model.RecipeEditModel
 import com.hyeok.recipebook.data.database.model.RecipeIngredientModel
 import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeRecommendationModel
-import com.hyeok.recipebook.presentation.recipe.list.RecipeItemUiModel
+import com.hyeok.recipebook.data.database.model.RecipeSummaryModel
 import kotlinx.coroutines.flow.Flow
 
 interface RecipeRepository {
 
     suspend fun getRecipeCount(): Result<Int>
 
-    suspend fun getRecipesByIngredient(ingredientId: Long): Result<List<RecipeItemUiModel>>
+    suspend fun getRecipesByIngredient(ingredientId: Long): List<RecipeSummaryModel>
 
-    fun getRecipesSummaries(): Flow<Result<List<RecipeItemUiModel>>>
+    fun getRecipesSummaries(): Flow<List<RecipeSummaryModel>>
 
     fun getRecipeById(recipeId: Long): Flow<RecipeModel?>
 

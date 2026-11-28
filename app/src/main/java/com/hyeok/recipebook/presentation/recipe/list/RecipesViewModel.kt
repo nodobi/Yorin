@@ -5,18 +5,19 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hyeok.recipebook.data.database.model.RecipeSummaryModel
 import com.hyeok.recipebook.data.repository.RecipeRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -34,11 +35,10 @@ class RecipesViewModel @Inject constructor(
 
     private val recipesFlow = recipeRepository.getRecipesSummaries()
         .map {
-            it.getOrElse {
-                Timber.d("Fail to load recipeSummaries. exception: $it")
-
-                null
-            }
+            it.map(RecipeSummaryModel::toUiModel)
+        }
+        .catch<List<RecipeItemUiModel>?> {
+            emit(null)
         }
 
     private val _recipeFilter = MutableStateFlow(RecipeSearchFilter.BY_RECIPE)
