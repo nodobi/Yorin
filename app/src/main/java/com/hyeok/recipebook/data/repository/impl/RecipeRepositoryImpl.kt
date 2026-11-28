@@ -1,6 +1,7 @@
 package com.hyeok.recipebook.data.repository.impl
 
 import com.hyeok.recipebook.data.database.model.RecipeEditModel
+import com.hyeok.recipebook.data.database.model.RecipeIngredientModel
 import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeRecommendationModel
 import com.hyeok.recipebook.data.database.model.RecipeRecordModel
@@ -10,8 +11,6 @@ import com.hyeok.recipebook.data.repository.RecipeRepository
 import com.hyeok.recipebook.data.source.IngredientLocalDataSource
 import com.hyeok.recipebook.data.source.RecipeLocalDataSource
 import com.hyeok.recipebook.presentation.recipe.list.RecipeItemUiModel
-import com.hyeok.recipebook.presentation.recipe.model.RecipeUiModel
-import com.hyeok.recipebook.presentation.recipe.model.toUiModel
 import com.hyeok.recipebook.presentation.util.DateTimeUtil
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -47,25 +46,6 @@ class RecipeRepositoryImpl @Inject constructor(
         }
         .catch {
             Result.failure<List<RecipeItemUiModel>>(it)
-        }
-
-
-    override fun getRecipeDetailsById(recipeId: Long): Flow<Result<RecipeUiModel?>> = recipeLocalDataSource
-        .getRecipesWithDetailsById(recipeId)
-        .map { recipeDetailModel ->
-            if (recipeDetailModel == null) return@map Result.success(null)
-
-            // 가지고 있는 재료 양 구하기, 이름이 정확하게 일치하는 경우만 구해짐
-            val stockMap = recipeDetailModel.ingredients.associate {
-                it.name to ingredientLocalDataSource.getIngredients(it.name).sumOf { it.weight }
-            }
-
-            recipeDetailModel.toUiModel(stockMap).let {
-                Result.success(it)
-            }
-        }
-        .catch {
-            Result.failure<RecipeUiModel>(it)
         }
 
     override fun getRecipeById(recipeId: Long): Flow<RecipeModel?> = recipeLocalDataSource
@@ -186,6 +166,18 @@ class RecipeRepositoryImpl @Inject constructor(
 
     override suspend fun getRecentlyCookedRecipes(limit: Int): Result<List<RecipeModel>> = runCatching {
         recipeLocalDataSource.getRecentlyCookedRecipes(limit)
+    }
+
+    override suspend fun checkStockIngredients(recipeIngredients: List<RecipeIngredientModel>): Result<Set<RecipeIngredientModel>> = runCatching {
+        // 가지고 있는 재료 양 구하기, 이름이 정확하게 일치하는 경우만 구해짐
+        val stockMap = recipeIngredients.associate {
+            it.name to ingredientLocalDataSource.getIngredients(it.name).sumOf { it.weight }
+        }
+
+        recipeIngredients.filter { recipeIngredient ->
+            val ownedQuantity = stockMap[recipeIngredient.name] ?: 0
+            ownedQuantity >= recipeIngredient.requireQuantity
+        }.toSet()
     }
 }
 

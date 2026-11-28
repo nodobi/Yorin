@@ -1,5 +1,6 @@
 package com.hyeok.recipebook.presentation.recipe.model
 
+import com.hyeok.recipebook.data.database.model.RecipeIngredientModel
 import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeRecordModel
 import com.hyeok.recipebook.data.database.model.RecipeStepModel
@@ -38,20 +39,8 @@ data class RecipeUiModel(
             averageScore = 4.4f,
             photoUrl = "",
             ingredients = listOf(
-                RecipeIngredientUiModel(
-                    id = 1,
-                    name = "김치",
-                    unit = "g",
-                    requireQuantity = 100,
-                    stockQuantity = 200
-                ),
-                RecipeIngredientUiModel(
-                    id = 2,
-                    name = "두부",
-                    unit = "g",
-                    requireQuantity = 100,
-                    stockQuantity = 50
-                )
+                RecipeIngredientUiModel.dummy1,
+                RecipeIngredientUiModel.dummy2
             ),
             steps = listOf(),
             cookingRecords = listOf(),
@@ -72,14 +61,14 @@ data class RecipeUiModel(
     }
 }
 
-fun RecipeModel.toUiModel(stockQuantity: Map<String, Int>) = RecipeUiModel(
+fun RecipeModel.toUiModel(inStockIngredients: Set<RecipeIngredientModel>) = RecipeUiModel(
     id = id,
     name = name,
     registerDate = LocalDate.fromEpochDays(registerDate),
     cookingTime = cookingTime,
     averageScore = averageScore,
     photoUrl = photoUrl,
-    ingredients = ingredients.map { ingredient -> ingredient.toUiModel(stockQuantity[ingredient.name] ?: 0) },
+    ingredients = ingredients.map { ingredient -> ingredient.toUiModel(inStockIngredients.contains(ingredient)) },
     steps = steps.map(RecipeStepModel::toUiModel),
     cookingRecords = records.map(RecipeRecordModel::toUiModel)
 )

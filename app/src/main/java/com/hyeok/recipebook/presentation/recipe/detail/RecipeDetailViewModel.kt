@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.hyeok.recipebook.data.repository.RecipeRepository
 import com.hyeok.recipebook.presentation.recipe.RecipeDetailNavKey
 import com.hyeok.recipebook.presentation.recipe.detail.records.RecipeRecordUiModel
+import com.hyeok.recipebook.presentation.recipe.model.toUiModel
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -30,18 +31,20 @@ class RecipeDetailViewModel @AssistedInject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState = _recipeId.flatMapLatest { recipeId ->
-        recipeRepository.getRecipeDetailsById(recipeId)
-    }.map { result ->
-        result.fold(
-            onSuccess = { recipe ->
-                if (recipe == null) return@fold RecipeDetailUiState.RecipeNotFound
-                RecipeDetailUiState.Success(recipe = recipe)
-            },
-            onFailure = {
-                Timber.d("Fail to load recipe. exception: $it")
-                RecipeDetailUiState.FailToLoad
-            }
-        )
+        recipeRepository.getRecipeById(recipeId)
+    }.map { model ->
+        if (model == null) return@map RecipeDetailUiState.RecipeNotFound
+
+        recipeRepository.checkStockIngredients(model.ingredients)
+            .fold(
+                onSuccess = {
+                    RecipeDetailUiState.Success(model.toUiModel(it))
+                },
+                onFailure = {
+                    Timber.d("Fail to load ingredients. exception: $it")
+                    RecipeDetailUiState.FailToLoad
+                }
+            )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), RecipeDetailUiState.Loading)
 
     fun removeRecipe() {

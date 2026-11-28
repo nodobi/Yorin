@@ -1,10 +1,10 @@
 package com.hyeok.recipebook.data.repository
 
 import com.hyeok.recipebook.data.database.model.RecipeEditModel
+import com.hyeok.recipebook.data.database.model.RecipeIngredientModel
 import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeRecommendationModel
 import com.hyeok.recipebook.presentation.recipe.list.RecipeItemUiModel
-import com.hyeok.recipebook.presentation.recipe.model.RecipeUiModel
 import kotlinx.coroutines.flow.Flow
 
 interface RecipeRepository {
@@ -14,8 +14,6 @@ interface RecipeRepository {
     suspend fun getRecipesByIngredient(ingredientId: Long): Result<List<RecipeItemUiModel>>
 
     fun getRecipesSummaries(): Flow<Result<List<RecipeItemUiModel>>>
-
-    fun getRecipeDetailsById(recipeId: Long): Flow<Result<RecipeUiModel?>>
 
     fun getRecipeById(recipeId: Long): Flow<RecipeModel?>
 
@@ -41,4 +39,6 @@ interface RecipeRepository {
     suspend fun getReadyToCookRecipes(limit: Int): Result<List<RecipeModel>>
 
     suspend fun getRecentlyCookedRecipes(limit: Int): Result<List<RecipeModel>>
+
+    suspend fun checkStockIngredients(recipeIngredients: List<RecipeIngredientModel>): Result<Set<RecipeIngredientModel>>
 }
