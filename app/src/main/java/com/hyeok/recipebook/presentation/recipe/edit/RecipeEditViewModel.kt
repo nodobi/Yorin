@@ -6,6 +6,7 @@ import com.hyeok.recipebook.data.repository.RecipeRepository
 import com.hyeok.recipebook.presentation.recipe.RecipeEditNavKey
 import com.hyeok.recipebook.presentation.recipe.edit.model.RecipeEditUiModel
 import com.hyeok.recipebook.presentation.recipe.edit.model.toEditUiModel
+import com.hyeok.recipebook.presentation.recipe.edit.model.toModel
 import com.hyeok.recipebook.presentation.recipe.edit.state.RecipeEditUiState
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -14,6 +15,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -34,28 +36,15 @@ class RecipeEditViewModel @AssistedInject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val _recipe = _recipeId.flatMapLatest { recipeId ->
-        if (recipeId == null) {
-            return@flatMapLatest flowOf(RecipeEditUiModel.empty())
-        }
-        recipeRepository.getRecipeDetailsById(recipeId)
-            .map { result ->
-                result.fold(
-                    onSuccess = { recipeUiModel ->
-                        if (recipeUiModel == null) return@fold null
-                        RecipeEditUiModel(
-                            name = recipeUiModel.name,
-                            cookingTime = recipeUiModel.cookingTime,
-                            photoUrl = recipeUiModel.photoUrl,
-                            ingredients = recipeUiModel.ingredients.map { it.toEditUiModel() },
-                            steps = recipeUiModel.steps,
-                            cookingRecords = recipeUiModel.cookingRecords,
-                        )
-                    },
-                    onFailure = { reason ->
-                        Timber.d("Fail to load recipe, id: $recipeId, reason: $reason")
-                        null
-                    }
-                )
+        recipeId ?: return@flatMapLatest flowOf(RecipeEditUiModel.empty())
+
+        recipeRepository.getRecipeById(recipeId)
+            .map { model ->
+                model ?: return@map null
+                model.toEditUiModel()
+            }
+            .catch { reason ->
+                Timber.d("Fail to load recipe, id: $recipeId, reason: $reason")
             }
     }
 
@@ -82,16 +71,17 @@ class RecipeEditViewModel @AssistedInject constructor(
 
         viewModelScope.launch {
             val recipeId = _recipeId.value
+            val editModel = editUiModel.toModel()
 
             if (recipeId == null) {
-                recipeRepository.addRecipe(editUiModel)
+                recipeRepository.addRecipe(editModel)
                     .onSuccess {
                         _recipeId.value = it
                     }
             } else {
                 recipeRepository.updateRecipe(
                     recipeId = recipeId,
-                    recipe = editUiModel
+                    editModel = editModel
                 )
             }.onFailure { reason ->
                 _isSaving.value = false

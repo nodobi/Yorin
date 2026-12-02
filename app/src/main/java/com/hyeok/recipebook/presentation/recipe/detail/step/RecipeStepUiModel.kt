@@ -1,6 +1,7 @@
 package com.hyeok.recipebook.presentation.recipe.detail.step
 
 import androidx.compose.runtime.Stable
+import com.hyeok.recipebook.data.database.model.RecipeStepModel
 
 // TODO:: 순서 변경은 나중에 구현
 @Stable
@@ -22,3 +23,15 @@ data class RecipeStepUiModel(
         )
     }
 }
+
+fun RecipeStepModel.toUiModel() = RecipeStepUiModel(
+    id = id,
+    order = order,
+    description = description
+)
+
+fun RecipeStepUiModel.toModel() = RecipeStepModel(
+    id = id,
+    order = order,
+    description = description
+)

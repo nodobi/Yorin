@@ -130,7 +130,10 @@ interface RecipeDao {
             r.registerDate AS registerDate,
             r.cookingTime AS cookingTime,
             r.photoUrl AS photoUrl,
-            GROUP_CONCAT(DISTINCT ri.name) AS rawIngredients,
+            (
+                SELECT GROUP_CONCAT(name, char(44, 32))
+                FROM (SELECT DISTINCT name FROM recipe_ingredient WHERE recipeId = r.id)
+            ) AS rawIngredients,
             COALESCE((
                 SELECT AVG(rr.score)
                 FROM recipe_record rr
@@ -143,12 +146,27 @@ interface RecipeDao {
     )
     fun getRecipesSummaries(): Flow<List<RecipeSummaryModel>>
 
+    @Transaction
     @Query("SELECT * From recipe")
     suspend fun getRecipeWithDetails(): List<RecipeWithDetailsRecord>
 
     @Transaction
     @Query("SELECT * FROM recipe WHERE id = :id")
     fun getRecipeWithDetailsByRecipeId(id: Long): Flow<RecipeWithDetailsRecord?>
+
+    @Transaction
+    @Query(
+        """
+        SELECT r.*
+        FROM recipe r
+        WHERE EXISTS (
+            SELECT 1
+            FROM recipe_ingredient ri
+            WHERE ri.recipeId = r.id AND ri.name = :ingredientName
+        )
+    """
+    )
+    suspend fun getRecipeByIngredientName(ingredientName: String): List<RecipeWithDetailsRecord>
 
     @Transaction
     @Query(
@@ -191,27 +209,28 @@ interface RecipeDao {
 
     @Transaction
     suspend fun updateRecipeWithDetails(
+        recipeId: Long,
         recipe: RecipeEditModel,
         weightUnitMap: Map<String, Long>
     ) {
         updateRecipe(
-            id = recipe.id,
+            id = recipeId,
             name = recipe.name,
             cookingTime = recipe.cookingTime,
             photoUrl = recipe.photoUrl
         )
 
         replaceRecipeIngredients(
-            recipeId = recipe.id,
-            ingredients = recipe.ingredients.toEntities(recipe.id, weightUnitMap)
+            recipeId = recipeId,
+            ingredients = recipe.ingredients.toEntities(recipeId, weightUnitMap)
         )
         replaceRecipeSteps(
-            recipeId = recipe.id,
-            steps = recipe.steps.toEntities(recipe.id)
+            recipeId = recipeId,
+            steps = recipe.steps.toEntities(recipeId)
         )
         replaceRecipeRecords(
-            recipeId = recipe.id,
-            records = recipe.records.toEntities(recipe.id)
+            recipeId = recipeId,
+            records = recipe.records.toEntities(recipeId)
         )
     }
 }

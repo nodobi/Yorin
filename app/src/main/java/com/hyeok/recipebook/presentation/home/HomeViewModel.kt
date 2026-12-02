@@ -3,7 +3,7 @@ package com.hyeok.recipebook.presentation.home
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.hyeok.recipebook.data.database.model.RecipeDetailsModel
+import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeSummaryModel
 import com.hyeok.recipebook.data.repository.IngredientRepository
 import com.hyeok.recipebook.data.repository.RecipeRepository
@@ -155,7 +155,7 @@ class HomeViewModel @Inject constructor(
     }
 }
 
-private fun RecipeDetailsModel.toSummaryModel(): RecipeSummaryModel = RecipeSummaryModel(
+private fun RecipeModel.toSummaryModel(): RecipeSummaryModel = RecipeSummaryModel(
     id = id,
     name = name,
     registerDate = registerDate,

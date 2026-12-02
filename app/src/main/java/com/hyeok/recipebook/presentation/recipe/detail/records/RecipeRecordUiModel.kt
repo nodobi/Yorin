@@ -2,7 +2,7 @@ package com.hyeok.recipebook.presentation.recipe.detail.records
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.saveable.listSaver
-import com.hyeok.recipebook.presentation.recipe.detail.step.RecipeStepUiModel
+import com.hyeok.recipebook.data.database.model.RecipeRecordModel
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 
@@ -63,3 +63,19 @@ data class RecipeRecordUiModel(
         )
     }
 }
+
+fun RecipeRecordModel.toUiModel() = RecipeRecordUiModel(
+    id = id,
+    cookedAt = LocalDate.fromEpochDays(cookedAt),
+    title = title,
+    description = description,
+    score = score
+)
+
+fun RecipeRecordUiModel.toModel() = RecipeRecordModel(
+    id = id,
+    cookedAt = cookedAt.toEpochDays(),
+    title = title,
+    description = description,
+    score = score
+)

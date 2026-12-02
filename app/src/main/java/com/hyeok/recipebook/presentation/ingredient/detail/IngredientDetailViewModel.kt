@@ -36,7 +36,10 @@ class IngredientDetailViewModel @AssistedInject constructor(
         }
 
     private val recipes = flow {
-        emit(recipeRepository.getRecipesByIngredient(ingredientId).map { it.map { it.name } }.getOrDefault(emptyList()))
+        emit(
+            recipeRepository.getRecipeSummariesByIngredient(ingredientId)
+                .map { it.name }
+        )
     }
 
     val uiState = combine(

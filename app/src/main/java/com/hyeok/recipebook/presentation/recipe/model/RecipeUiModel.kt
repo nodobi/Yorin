@@ -1,8 +1,18 @@
 package com.hyeok.recipebook.presentation.recipe.model
 
+import com.hyeok.recipebook.data.database.model.RecipeIngredientModel
+import com.hyeok.recipebook.data.database.model.RecipeModel
+import com.hyeok.recipebook.data.database.model.RecipeRecordModel
+import com.hyeok.recipebook.data.database.model.RecipeStepModel
 import com.hyeok.recipebook.presentation.recipe.detail.ingredients.RecipeIngredientUiModel
+import com.hyeok.recipebook.presentation.recipe.detail.ingredients.toModel
+import com.hyeok.recipebook.presentation.recipe.detail.ingredients.toUiModel
 import com.hyeok.recipebook.presentation.recipe.detail.records.RecipeRecordUiModel
+import com.hyeok.recipebook.presentation.recipe.detail.records.toModel
+import com.hyeok.recipebook.presentation.recipe.detail.records.toUiModel
 import com.hyeok.recipebook.presentation.recipe.detail.step.RecipeStepUiModel
+import com.hyeok.recipebook.presentation.recipe.detail.step.toModel
+import com.hyeok.recipebook.presentation.recipe.detail.step.toUiModel
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -29,20 +39,8 @@ data class RecipeUiModel(
             averageScore = 4.4f,
             photoUrl = "",
             ingredients = listOf(
-                RecipeIngredientUiModel(
-                    id = 1,
-                    name = "김치",
-                    unit = "g",
-                    requireQuantity = 100,
-                    stockQuantity = 200
-                ),
-                RecipeIngredientUiModel(
-                    id = 2,
-                    name = "두부",
-                    unit = "g",
-                    requireQuantity = 100,
-                    stockQuantity = 50
-                )
+                RecipeIngredientUiModel.dummy1,
+                RecipeIngredientUiModel.dummy2
             ),
             steps = listOf(),
             cookingRecords = listOf(),
@@ -62,3 +60,26 @@ data class RecipeUiModel(
         )
     }
 }
+
+fun RecipeModel.toUiModel(inStockIngredients: Set<RecipeIngredientModel>) = RecipeUiModel(
+    id = id,
+    name = name,
+    registerDate = LocalDate.fromEpochDays(registerDate),
+    cookingTime = cookingTime,
+    averageScore = averageScore,
+    photoUrl = photoUrl,
+    ingredients = ingredients.map { ingredient -> ingredient.toUiModel(inStockIngredients.contains(ingredient)) },
+    steps = steps.map(RecipeStepModel::toUiModel),
+    cookingRecords = records.map(RecipeRecordModel::toUiModel)
+)
+
+fun RecipeUiModel.toModel() = RecipeModel(
+    id = id,
+    name = name,
+    registerDate = registerDate.toEpochDays(),
+    cookingTime = cookingTime,
+    photoUrl = photoUrl,
+    ingredients = ingredients.map { it.toModel() },
+    steps = steps.map { it.toModel() },
+    records = cookingRecords.map { it.toModel() }
+)
