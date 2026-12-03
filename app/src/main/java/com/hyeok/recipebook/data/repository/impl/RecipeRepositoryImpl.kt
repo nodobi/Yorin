@@ -1,5 +1,6 @@
 package com.hyeok.recipebook.data.repository.impl
 
+import com.hyeok.recipebook.core.time.TimeProvider
 import com.hyeok.recipebook.data.database.model.RecipeEditModel
 import com.hyeok.recipebook.data.database.model.RecipeIngredientModel
 import com.hyeok.recipebook.data.database.model.RecipeModel
@@ -10,20 +11,16 @@ import com.hyeok.recipebook.data.database.model.RecommendationReason
 import com.hyeok.recipebook.data.repository.RecipeRepository
 import com.hyeok.recipebook.data.source.IngredientLocalDataSource
 import com.hyeok.recipebook.data.source.RecipeLocalDataSource
-import com.hyeok.recipebook.presentation.util.DateTimeUtil
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
 import javax.inject.Inject
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 class RecipeRepositoryImpl @Inject constructor(
     private val recipeLocalDataSource: RecipeLocalDataSource,
-    private val ingredientLocalDataSource: IngredientLocalDataSource
+    private val ingredientLocalDataSource: IngredientLocalDataSource,
+    private val timeProvider: TimeProvider
 ) : RecipeRepository {
     override suspend fun getRecipeCount(): Result<Int> = runCatching {
         recipeLocalDataSource.getRecipeCount()
@@ -32,7 +29,7 @@ class RecipeRepositoryImpl @Inject constructor(
     override suspend fun getRecipeSummariesByIngredient(ingredientId: Long): List<RecipeSummaryModel> {
         val ingredient = ingredientLocalDataSource.getIngredient(ingredientId).firstOrNull()
 
-        return if(ingredient == null) emptyList()
+        return if (ingredient == null) emptyList()
         else {
             recipeLocalDataSource.getRecipeByIngredient(
                 ingredientName = ingredient.name
@@ -69,7 +66,7 @@ class RecipeRepositoryImpl @Inject constructor(
     override suspend fun addRecipe(editModel: RecipeEditModel): Result<Long> = runCatching {
         recipeLocalDataSource.addRecipe(
             recipeEditModel = editModel,
-            registerDate = DateTimeUtil.currentLocalDate().toEpochDays()
+            registerDate = timeProvider.today().toEpochDays()
         )
     }
 
@@ -96,7 +93,6 @@ class RecipeRepositoryImpl @Inject constructor(
         recipeLocalDataSource.removeRecipe(recipeId)
     }
 
-    @OptIn(ExperimentalTime::class)
     override fun getRecipeRecommendationsStream(): Flow<RecipeRecommendationModel> = flow {
         val recipes = recipeLocalDataSource.getRecipesWithDetails()
 
@@ -105,7 +101,7 @@ class RecipeRepositoryImpl @Inject constructor(
 
         val recommends = recipes.map { recipeDetail ->
             val reason = mutableSetOf<RecommendationReason>()
-            val today = Clock.System.todayIn(TimeZone.currentSystemDefault()).toEpochDays()
+            val today = timeProvider.today().toEpochDays()
 
             val missingIngredient = recipeDetail.ingredients.filter { requiredIngredient ->
                 val ownedQuantity = stockMap[requiredIngredient.name].orEmpty().sumOf {
