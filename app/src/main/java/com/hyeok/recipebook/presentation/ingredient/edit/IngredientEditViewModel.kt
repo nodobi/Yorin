@@ -2,6 +2,7 @@ package com.hyeok.recipebook.presentation.ingredient.edit
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hyeok.recipebook.core.time.TimeProvider
 import com.hyeok.recipebook.data.repository.IngredientRepository
 import com.hyeok.recipebook.presentation.ingredient.IngredientEditNavKey
 import com.hyeok.recipebook.presentation.ingredient.model.IngredientUiModel
@@ -12,6 +13,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -21,6 +23,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel(assistedFactory = IngredientEditViewModel.Factory::class)
 class IngredientEditViewModel @AssistedInject constructor(
     private val ingredientRepository: IngredientRepository,
+    timeProvider: TimeProvider,
     @Assisted navKey: IngredientEditNavKey
 ) : ViewModel() {
     // 새로운 재료를 추가할 때 null
@@ -41,12 +44,19 @@ class IngredientEditViewModel @AssistedInject constructor(
         }
     }
 
-    val uiState: StateFlow<IngredientEditUiState> = ingredient
-        .map { model ->
-            IngredientEditUiState(
-                ingredient = model,
-            )
-        }.stateIn(viewModelScope, SharingStarted.Lazily, IngredientEditUiState.empty())
+    val uiState: StateFlow<IngredientEditUiState> = combine(
+        ingredient,
+        timeProvider.observeToday()
+    ) { ingredient, today ->
+        IngredientEditUiState(
+            ingredient = ingredient,
+            today = today
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Lazily,
+        initialValue = IngredientEditUiState.empty(timeProvider.today())
+    )
 
     fun addIngredient(ingredient: IngredientUiModel) {
         viewModelScope.launch {
