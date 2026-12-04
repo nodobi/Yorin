@@ -2,11 +2,11 @@ package com.hyeok.recipebook.presentation.ingredient.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hyeok.recipebook.core.time.TimeProvider
 import com.hyeok.recipebook.data.repository.IngredientRepository
 import com.hyeok.recipebook.data.repository.RecipeRepository
 import com.hyeok.recipebook.presentation.ingredient.IngredientDetailNavKey
 import com.hyeok.recipebook.presentation.ingredient.model.toUiModel
-import com.hyeok.recipebook.presentation.util.DateTimeUtil
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -24,6 +24,7 @@ import kotlinx.datetime.until
 class IngredientDetailViewModel @AssistedInject constructor(
     private val ingredientRepository: IngredientRepository,
     private val recipeRepository: RecipeRepository,
+    private val timeProvider: TimeProvider,
     @Assisted navKey: IngredientDetailNavKey
 ) : ViewModel() {
 
@@ -46,7 +47,7 @@ class IngredientDetailViewModel @AssistedInject constructor(
         ingredient,
         recipes
     ) { ingredient, recipes ->
-        val today = DateTimeUtil.currentLocalDate()
+        val today = timeProvider.today()
 
         val remainExpirationDays = ingredient.expirationDate?.let {
             val day = today.until(it, DateTimeUnit.DAY).toInt()
