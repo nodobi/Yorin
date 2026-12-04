@@ -28,6 +28,14 @@ class IngredientsViewModel @Inject constructor(
 ) : ViewModel() {
     val searchQueryState: TextFieldState = TextFieldState()
 
+    val today = timeProvider
+        .observeToday()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = timeProvider.today()
+        )
+
     @OptIn(FlowPreview::class)
     private val searchQueryFlow = snapshotFlow { searchQueryState.text }
         .debounce(200L.milliseconds)
@@ -41,7 +49,7 @@ class IngredientsViewModel @Inject constructor(
     val ingredientsUiState: StateFlow<IngredientsUiState> = combine(
         _ingredients, searchQueryFlow
     ) { ingredients, searchQuery ->
-        val currentEpochDays = timeProvider.today().toEpochDays()
+        val currentEpochDays = today.value.toEpochDays()
 
         IngredientsUiState(
             ingredients = ingredients.filter { it.name.contains(searchQuery) },

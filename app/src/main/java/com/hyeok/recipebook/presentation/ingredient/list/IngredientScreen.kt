@@ -31,14 +31,15 @@ import com.hyeok.recipebook.designsystem.theme.YorinTheme
 import com.hyeok.recipebook.presentation.ingredient.component.ExpirationWarningCard
 import com.hyeok.recipebook.presentation.ingredient.component.IngredientCard
 import com.hyeok.recipebook.presentation.ingredient.model.IngredientUiModel
-import com.hyeok.recipebook.presentation.util.DateTimeUtil
 import com.hyeok.recipebook.presentation.util.ext.hideKeyboardOnTapOutside
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.until
 
 @Composable
 fun IngredientRoute(
     ingredientsUiState: IngredientsUiState,
+    today: LocalDate,
     searchQueryState: TextFieldState = rememberTextFieldState(),
     onClickIngredient: (IngredientUiModel) -> Unit = {},
     onClickAddIngredient: () -> Unit = {}
@@ -49,6 +50,7 @@ fun IngredientRoute(
             .hideKeyboardOnTapOutside(),
         searchQueryState = searchQueryState,
         ingredientsUiState = ingredientsUiState,
+        today = today,
         onClickIngredient = { ingredient ->
             onClickIngredient(ingredient)
         },
@@ -61,13 +63,12 @@ fun IngredientRoute(
 @Composable
 fun IngredientScreen(
     ingredientsUiState: IngredientsUiState,
+    today: LocalDate,
     modifier: Modifier = Modifier,
     searchQueryState: TextFieldState = rememberTextFieldState(),
     onClickIngredient: (IngredientUiModel) -> Unit = {},
     onClickAddIngredient: () -> Unit = {}
 ) {
-    val today = DateTimeUtil.currentLocalDate()
-
     Column(
         modifier = modifier
     ) {
@@ -154,7 +155,8 @@ fun IngredientScreen(
 private fun IngredientScreenPreview() {
     YorinTheme {
         IngredientScreen(
-            ingredientsUiState = IngredientsUiState.fake()
+            ingredientsUiState = IngredientsUiState.fake(),
+            today = LocalDate(2026, 7, 21)
         )
     }
 }
