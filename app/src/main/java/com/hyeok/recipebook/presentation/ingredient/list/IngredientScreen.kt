@@ -14,15 +14,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -61,7 +58,6 @@ fun IngredientRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IngredientScreen(
     ingredientsUiState: IngredientsUiState,
@@ -70,15 +66,7 @@ fun IngredientScreen(
     onClickIngredient: (IngredientUiModel) -> Unit = {},
     onClickAddIngredient: () -> Unit = {}
 ) {
-    val context = LocalContext.current
-
-    val expirationDates = remember(ingredientsUiState.ingredients, context) {
-        val today = DateTimeUtil.currentLocalDate()
-        ingredientsUiState.ingredients.map {
-            it.formatExpirationDate() ?:
-            context.getString(R.string.ingredient_after_purchase_days, it.purchaseDate.until(today, DateTimeUnit.DAY))
-        }
-    }
+    val today = DateTimeUtil.currentLocalDate()
 
     Column(
         modifier = modifier
@@ -134,13 +122,19 @@ fun IngredientScreen(
                 }
 
                 itemsIndexed(ingredientsUiState.ingredients) { idx, ingredientItem ->
+                    val expirationDate = ingredientItem.formatExpirationDate()
+                        ?: stringResource(
+                            R.string.ingredient_after_purchase_days,
+                            ingredientItem.purchaseDate.until(today, DateTimeUnit.DAY)
+                        )
+
                     IngredientCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .wrapContentHeight(),
                         ingredientName = ingredientItem.name,
                         remainExpirationDate = ingredientsUiState.remainExpirationDays[idx],
-                        expirationDate = expirationDates[idx],
+                        expirationDate = expirationDate,
                         weight = ingredientItem.weight,
                         weightUnit = ingredientItem.weightUnit,
                         description = ingredientItem.description,
