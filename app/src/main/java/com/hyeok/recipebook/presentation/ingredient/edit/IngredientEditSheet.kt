@@ -20,7 +20,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SheetState
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,9 +45,9 @@ import com.hyeok.recipebook.designsystem.components.YorinModalBottomSheet
 import com.hyeok.recipebook.designsystem.components.YorinText
 import com.hyeok.recipebook.designsystem.components.YorinTextButton
 import com.hyeok.recipebook.designsystem.components.YorinTextField
+import com.hyeok.recipebook.designsystem.components.rememberYorinDatePickerState
 import com.hyeok.recipebook.designsystem.theme.YorinTheme
 import com.hyeok.recipebook.presentation.ingredient.model.IngredientUiModel
-import com.hyeok.recipebook.presentation.util.ext.toEpochMilliseconds
 import com.hyeok.recipebook.presentation.util.ext.toLocalDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format
@@ -87,8 +86,8 @@ fun IngredientEditSheet(
             weightState = weightState,
             weightUnitState = weightUnitState,
             descriptionState = descriptionState,
-            initialSelectedPurchaseDate = ingredientEditUiState.today,
-            initialSelectedExpirationDate = ingredientEditUiState.today,
+            initialSelectedPurchaseDate = ingredientEditUiState.ingredient?.purchaseDate,
+            initialSelectedExpirationDate = ingredientEditUiState.ingredient?.expirationDate,
             onChangePurchaseDate = { utcEpochMilliseconds ->
                 purchaseState.edit {
                     val timestamp = utcEpochMilliseconds.toLocalDate().format(
@@ -183,8 +182,8 @@ fun IngredientEditLayout(
     weightState: TextFieldState,
     weightUnitState: TextFieldState,
     descriptionState: TextFieldState,
-    initialSelectedPurchaseDate: LocalDate,
-    initialSelectedExpirationDate: LocalDate,
+    initialSelectedPurchaseDate: LocalDate?,
+    initialSelectedExpirationDate: LocalDate?,
     modifier: Modifier = Modifier,
     onChangePurchaseDate: (Long) -> Unit = {},
     onChangeExpirationDate: (Long) -> Unit = {},
@@ -319,13 +318,13 @@ private fun LabeledSpinner(
     onSelectDate: (Long) -> Unit,
     modifier: Modifier = Modifier,
     placeHolder: String = "",
-    initialSelectedDate: LocalDate,
+    initialSelectedDate: LocalDate?,
     selectableDates: SelectableDates = DatePickerDefaults.AllDates
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     var selectedDate by remember { mutableStateOf<Long?>(null) }
-    val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = initialSelectedDate.toEpochMilliseconds(),
+    val datePickerState = rememberYorinDatePickerState(
+        initialSelectedDate = initialSelectedDate,
         selectableDates = selectableDates
     )
 
