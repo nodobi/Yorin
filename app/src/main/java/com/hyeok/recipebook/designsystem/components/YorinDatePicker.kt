@@ -108,7 +108,7 @@ fun rememberYorinDatePickerState(
     initialDisplayMode: DisplayMode = DisplayMode.Picker,
     selectableDates: SelectableDates = DatePickerDefaults.AllDates,
 ): DatePickerState {
-    val date = initialSelectedDate ?: Clock.System.todayIn(TimeZone.UTC)
+    val date = initialSelectedDate ?: Clock.System.todayIn(TimeZone.currentSystemDefault())
     val millis = date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
 
     return rememberDatePickerState(
