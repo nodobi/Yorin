@@ -1,12 +1,12 @@
 package com.hyeok.recipebook.data.di
 
+import com.hyeok.recipebook.core.time.TimeProvider
 import com.hyeok.recipebook.data.repository.IngredientRepository
 import com.hyeok.recipebook.data.repository.RecipeRepository
 import com.hyeok.recipebook.data.repository.impl.IngredientRepositoryImpl
 import com.hyeok.recipebook.data.repository.impl.RecipeRepositoryImpl
 import com.hyeok.recipebook.data.source.IngredientLocalDataSource
 import com.hyeok.recipebook.data.source.RecipeLocalDataSource
-import com.hyeok.recipebook.data.source.WeightUnitLocalDataSource
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -30,9 +30,11 @@ object RepositoryModule {
     @Singleton
     fun providesRecipeRepository(
         recipeLocalDataSource: RecipeLocalDataSource,
-        ingredientLocalDataSource: IngredientLocalDataSource
+        ingredientLocalDataSource: IngredientLocalDataSource,
+        timeProvider: TimeProvider,
     ): RecipeRepository = RecipeRepositoryImpl(
         recipeLocalDataSource,
-        ingredientLocalDataSource
+        ingredientLocalDataSource,
+        timeProvider
     )
 }

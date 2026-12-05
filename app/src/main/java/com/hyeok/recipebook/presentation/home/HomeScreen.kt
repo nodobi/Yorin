@@ -46,12 +46,9 @@ import com.hyeok.recipebook.presentation.home.component.RecipeRecommendationStat
 import com.hyeok.recipebook.presentation.home.model.OwnedIngredientUiModel
 import com.hyeok.recipebook.presentation.home.model.RecipeRecommendationUiModel
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 @Composable
 fun HomeRoute(
@@ -526,19 +523,18 @@ private fun SimpleRecipeCard(
     }
 }
 
-@OptIn(ExperimentalTime::class)
 @Preview
 @Composable
 private fun HomeScreenPreview() {
     // 프리뷰 더 깔끔하게 할 수 있는 방법?
     YorinTheme {
-        val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        val today = LocalDate(2026, 7, 21)
         val ownIngredients = listOf(
             OwnedIngredientUiModel(
                 id = 1,
                 name = "재료1",
-                purchaseDate = today.date.minus(10, DateTimeUnit.DAY),
-                expirationDate = today.date,
+                purchaseDate = today.minus(10, DateTimeUnit.DAY),
+                expirationDate = today,
                 daysToExpiration = 0,
                 weight = 100,
                 weightUnit = "g",
@@ -547,8 +543,8 @@ private fun HomeScreenPreview() {
             OwnedIngredientUiModel(
                 id = 2,
                 name = "재료2",
-                purchaseDate = today.date.minus(10, DateTimeUnit.DAY),
-                expirationDate = today.date.plus(3, DateTimeUnit.DAY),
+                purchaseDate = today.minus(10, DateTimeUnit.DAY),
+                expirationDate = today.plus(3, DateTimeUnit.DAY),
                 daysToExpiration = 3,
                 weight = 200,
                 weightUnit = "g",
@@ -557,8 +553,8 @@ private fun HomeScreenPreview() {
             OwnedIngredientUiModel(
                 id = 3,
                 name = "재료3재료3재료3재료3재료3재료3재료3재료3재료3재료3재료3재료3재료3재료3",
-                purchaseDate = today.date.minus(10, DateTimeUnit.DAY),
-                expirationDate = today.date.plus(8, DateTimeUnit.DAY),
+                purchaseDate = today.minus(10, DateTimeUnit.DAY),
+                expirationDate = today.plus(8, DateTimeUnit.DAY),
                 daysToExpiration = 8,
                 weight = 300,
                 weightUnit = "g",

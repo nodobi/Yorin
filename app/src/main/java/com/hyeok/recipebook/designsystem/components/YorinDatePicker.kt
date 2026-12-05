@@ -8,7 +8,8 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DisplayMode
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,8 +18,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.hyeok.recipebook.R
 import com.hyeok.recipebook.designsystem.theme.YorinTheme
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.todayIn
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun YorinDatePicker(
     state: DatePickerState,
@@ -80,15 +86,35 @@ fun YorinDatePicker(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview
 @Composable
 private fun IngredientDatePickerPreview() {
     YorinTheme {
-        val datePickerState = rememberDatePickerState()
+        val datePickerState = rememberYorinDatePickerState(
+            initialSelectedDate = LocalDate(2026, 7, 21)
+        )
 
         YorinDatePicker(
             state = datePickerState,
         )
     }
+}
+
+@OptIn(ExperimentalTime::class)
+@Composable
+fun rememberYorinDatePickerState(
+    initialSelectedDate: LocalDate?,
+    yearRange: IntRange = DatePickerDefaults.YearRange,
+    initialDisplayMode: DisplayMode = DisplayMode.Picker,
+    selectableDates: SelectableDates = DatePickerDefaults.AllDates,
+): DatePickerState {
+    val date = initialSelectedDate ?: Clock.System.todayIn(TimeZone.currentSystemDefault())
+    val millis = date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+
+    return rememberDatePickerState(
+        initialSelectedDateMillis = millis,
+        yearRange = yearRange,
+        initialDisplayMode = initialDisplayMode,
+        selectableDates = selectableDates
+    )
 }

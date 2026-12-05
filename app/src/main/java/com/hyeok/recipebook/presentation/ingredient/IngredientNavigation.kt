@@ -55,10 +55,13 @@ fun EntryProviderScope<NavKey>.ingredientSection(
     entry<IngredientListNavKey> {
         val viewModel = hiltViewModel<IngredientsViewModel>()
         val ingredientUiState by viewModel.ingredientsUiState.collectAsStateWithLifecycle()
+        // TODO::#89 today 를 uiState 에 포함할지, 별도 파라미터로 전달할지 결정, OwnedIngredientUiModel 로 변경하면 today 를 받지 않아도 된다.
+        val today by viewModel.today.collectAsStateWithLifecycle()
 
         IngredientRoute(
             ingredientsUiState = ingredientUiState,
             searchQueryState = viewModel.searchQueryState,
+            today = today,
             onClickAddIngredient = {
                 navigator.navigateToIngredientEdit(ingredientId = null)
             },

@@ -18,7 +18,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SheetState
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +41,7 @@ import com.hyeok.recipebook.designsystem.components.YorinModalBottomSheet
 import com.hyeok.recipebook.designsystem.components.YorinText
 import com.hyeok.recipebook.designsystem.components.YorinTextButton
 import com.hyeok.recipebook.designsystem.components.YorinTextField
+import com.hyeok.recipebook.designsystem.components.rememberYorinDatePickerState
 import com.hyeok.recipebook.designsystem.theme.BackgroundPreview
 import com.hyeok.recipebook.designsystem.theme.YorinTheme
 import com.hyeok.recipebook.presentation.recipe.detail.records.RecipeRecordUiModel
@@ -49,8 +49,6 @@ import com.hyeok.recipebook.presentation.util.DateTimeUtil
 import com.hyeok.recipebook.presentation.util.ext.toLocalDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -190,7 +188,6 @@ private fun RecipeRecordEditSheetContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class)
 @Composable
 private fun DatePickerField(
     onSelectDate: (LocalDate) -> Unit,
@@ -205,8 +202,8 @@ private fun DatePickerField(
 
     var showDatePicker by remember { mutableStateOf(false) }
     var selectedDate by remember { mutableStateOf<Long?>(null) }
-    val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = Clock.System.now().toEpochMilliseconds(),
+    val datePickerState = rememberYorinDatePickerState(
+        initialSelectedDate = initialDate,
         selectableDates = selectableDates
     )
 

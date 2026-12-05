@@ -4,10 +4,10 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hyeok.recipebook.core.time.TimeProvider
 import com.hyeok.recipebook.data.repository.IngredientRepository
 import com.hyeok.recipebook.presentation.ingredient.model.IngredientUiModel
 import com.hyeok.recipebook.presentation.ingredient.model.toUiModel
-import com.hyeok.recipebook.presentation.util.DateTimeUtil
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -23,9 +23,18 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class IngredientsViewModel @Inject constructor(
-    private val ingredientRepository: IngredientRepository
+    private val ingredientRepository: IngredientRepository,
+    private val timeProvider: TimeProvider
 ) : ViewModel() {
     val searchQueryState: TextFieldState = TextFieldState()
+
+    val today = timeProvider
+        .observeToday()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = timeProvider.today()
+        )
 
     @OptIn(FlowPreview::class)
     private val searchQueryFlow = snapshotFlow { searchQueryState.text }
@@ -38,9 +47,9 @@ class IngredientsViewModel @Inject constructor(
         .catch { emit(emptyList()) }
 
     val ingredientsUiState: StateFlow<IngredientsUiState> = combine(
-        _ingredients, searchQueryFlow
-    ) { ingredients, searchQuery ->
-        val currentEpochDays = DateTimeUtil.currentLocalDate().toEpochDays()
+        _ingredients, searchQueryFlow, today
+    ) { ingredients, searchQuery, today ->
+        val currentEpochDays = today.toEpochDays()
 
         IngredientsUiState(
             ingredients = ingredients.filter { it.name.contains(searchQuery) },

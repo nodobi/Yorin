@@ -1,8 +1,8 @@
 package com.hyeok.recipebook.presentation.home
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hyeok.recipebook.core.time.TimeProvider
 import com.hyeok.recipebook.data.database.model.RecipeModel
 import com.hyeok.recipebook.data.database.model.RecipeSummaryModel
 import com.hyeok.recipebook.data.repository.IngredientRepository
@@ -14,7 +14,6 @@ import com.hyeok.recipebook.presentation.home.model.toOwnIngredientUiModel
 import com.hyeok.recipebook.presentation.home.model.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -26,36 +25,18 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.zip
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
 import javax.inject.Inject
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val ingredientRepository: IngredientRepository,
     private val recipeRepository: RecipeRepository,
-    savedStateHandle: SavedStateHandle
+    private val timeProvider: TimeProvider
 ) : ViewModel() {
 
     // 날이 바뀔 때 마다 현재 LocalDate 를 방출한다
-    @OptIn(ExperimentalTime::class)
-    private val _today: Flow<LocalDate> = flow {
-        while (true) {
-            val now = Clock.System.now()
-            val today = now.toLocalDateTime(TimeZone.currentSystemDefault()).date
-            // 써머타임과 같은 변수를 고려한 자정 시간
-            val midnight = today.plus(1, DateTimeUnit.DAY).atStartOfDayIn(TimeZone.currentSystemDefault())
-
-            emit(today)
-            delay(midnight - now)
-        }
-    }
+    private val _today: Flow<LocalDate> = timeProvider.observeToday()
 
     private val _ownedIngredients: Flow<List<OwnedIngredientUiModel>> = ingredientRepository.getIngredients()
         .combine(_today) { ingredientUiModels, today ->

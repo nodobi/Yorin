@@ -20,7 +20,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SheetState
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,17 +45,15 @@ import com.hyeok.recipebook.designsystem.components.YorinModalBottomSheet
 import com.hyeok.recipebook.designsystem.components.YorinText
 import com.hyeok.recipebook.designsystem.components.YorinTextButton
 import com.hyeok.recipebook.designsystem.components.YorinTextField
+import com.hyeok.recipebook.designsystem.components.rememberYorinDatePickerState
 import com.hyeok.recipebook.designsystem.theme.YorinTheme
 import com.hyeok.recipebook.presentation.ingredient.model.IngredientUiModel
-import com.hyeok.recipebook.presentation.util.ext.toEpochMilliseconds
 import com.hyeok.recipebook.presentation.util.ext.toLocalDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format
 import kotlinx.datetime.format.char
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IngredientEditSheet(
     ingredientEditUiState: IngredientEditUiState,
@@ -89,8 +86,8 @@ fun IngredientEditSheet(
             weightState = weightState,
             weightUnitState = weightUnitState,
             descriptionState = descriptionState,
-            purchaseDateMillis = ingredientEditUiState.ingredient?.purchaseDate?.toEpochMilliseconds(),
-            expirationDateMillis = ingredientEditUiState.ingredient?.expirationDate?.toEpochMilliseconds(),
+            initialSelectedPurchaseDate = ingredientEditUiState.ingredient?.purchaseDate,
+            initialSelectedExpirationDate = ingredientEditUiState.ingredient?.expirationDate,
             onChangePurchaseDate = { utcEpochMilliseconds ->
                 purchaseState.edit {
                     val timestamp = utcEpochMilliseconds.toLocalDate().format(
@@ -176,7 +173,6 @@ fun IngredientEditSheet(
     }
 }
 
-@OptIn(ExperimentalTime::class, ExperimentalMaterial3Api::class)
 @Composable
 fun IngredientEditLayout(
     title: String,
@@ -186,9 +182,9 @@ fun IngredientEditLayout(
     weightState: TextFieldState,
     weightUnitState: TextFieldState,
     descriptionState: TextFieldState,
+    initialSelectedPurchaseDate: LocalDate?,
+    initialSelectedExpirationDate: LocalDate?,
     modifier: Modifier = Modifier,
-    purchaseDateMillis: Long? = null,
-    expirationDateMillis: Long? = null,
     onChangePurchaseDate: (Long) -> Unit = {},
     onChangeExpirationDate: (Long) -> Unit = {},
     onCompleteEdit: () -> Unit = {},
@@ -247,7 +243,7 @@ fun IngredientEditLayout(
                 state = purchaseState,
                 label = stringResource(R.string.ingredient_edit_purchase_label),
                 placeHolder = stringResource(R.string.ingredient_edit_purchase_hint),
-                initialSelectedDateMillis = purchaseDateMillis,
+                initialSelectedDate = initialSelectedPurchaseDate,
                 onSelectDate = onChangePurchaseDate
             )
 
@@ -256,7 +252,7 @@ fun IngredientEditLayout(
                 state = expirationState,
                 label = stringResource(R.string.ingredient_edit_expiration_label),
                 placeHolder = stringResource(R.string.ingredient_edit_expiration_hint),
-                initialSelectedDateMillis = expirationDateMillis,
+                initialSelectedDate = initialSelectedExpirationDate,
                 onSelectDate = onChangeExpirationDate
             )
 
@@ -315,7 +311,6 @@ private fun LabeledTextField(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class)
 @Composable
 private fun LabeledSpinner(
     label: String,
@@ -323,13 +318,13 @@ private fun LabeledSpinner(
     onSelectDate: (Long) -> Unit,
     modifier: Modifier = Modifier,
     placeHolder: String = "",
-    initialSelectedDateMillis: Long? = Clock.System.now().toEpochMilliseconds(),
+    initialSelectedDate: LocalDate?,
     selectableDates: SelectableDates = DatePickerDefaults.AllDates
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     var selectedDate by remember { mutableStateOf<Long?>(null) }
-    val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = initialSelectedDateMillis ?: Clock.System.now().toEpochMilliseconds(),
+    val datePickerState = rememberYorinDatePickerState(
+        initialSelectedDate = initialSelectedDate,
         selectableDates = selectableDates
     )
 
@@ -397,14 +392,15 @@ private fun IngredientEditSheetPreview() {
     YorinTheme {
         IngredientEditLayout(
             modifier = Modifier.background(YorinTheme.colors.black7),
-            title = "재료 수정",
+            title = stringResource(R.string.ingredient_edit_add_title),
             nameState = rememberTextFieldState(),
             purchaseState = rememberTextFieldState(),
             expirationState = rememberTextFieldState(),
             weightState = rememberTextFieldState(),
             weightUnitState = rememberTextFieldState(),
-            descriptionState = rememberTextFieldState()
+            descriptionState = rememberTextFieldState(),
+            initialSelectedPurchaseDate = LocalDate(2026, 7, 21),
+            initialSelectedExpirationDate = LocalDate(2026, 7, 21),
         )
     }
 }
-

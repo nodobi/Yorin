@@ -41,12 +41,15 @@ class IngredientEditViewModel @AssistedInject constructor(
         }
     }
 
-    val uiState: StateFlow<IngredientEditUiState> = ingredient
-        .map { model ->
-            IngredientEditUiState(
-                ingredient = model,
-            )
-        }.stateIn(viewModelScope, SharingStarted.Lazily, IngredientEditUiState.empty())
+    val uiState: StateFlow<IngredientEditUiState> = ingredient.map { ingredient ->
+        IngredientEditUiState(
+            ingredient = ingredient,
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Lazily,
+        initialValue = IngredientEditUiState.empty()
+    )
 
     fun addIngredient(ingredient: IngredientUiModel) {
         viewModelScope.launch {
