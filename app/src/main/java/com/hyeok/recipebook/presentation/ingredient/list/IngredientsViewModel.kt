@@ -47,9 +47,9 @@ class IngredientsViewModel @Inject constructor(
         .catch { emit(emptyList()) }
 
     val ingredientsUiState: StateFlow<IngredientsUiState> = combine(
-        _ingredients, searchQueryFlow
-    ) { ingredients, searchQuery ->
-        val currentEpochDays = today.value.toEpochDays()
+        _ingredients, searchQueryFlow, today
+    ) { ingredients, searchQuery, today ->
+        val currentEpochDays = today.toEpochDays()
 
         IngredientsUiState(
             ingredients = ingredients.filter { it.name.contains(searchQuery) },
