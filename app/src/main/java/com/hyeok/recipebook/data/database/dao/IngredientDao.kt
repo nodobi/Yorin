@@ -27,11 +27,8 @@ interface IngredientDao {
             ingredient.name AS name,
             ingredient.purchaseDay AS purchaseDay,
             ingredient.expirationDay AS expirationDay,
-            ingredient.weight AS weight,
-            weight_unit.name AS weightUnit,
             ingredient.description AS description
         FROM ingredient
-        INNER JOIN weight_unit ON ingredient.weightUnitId = weight_unit.id
         WHERE ingredient.id = :ingredientId
     """
     )
@@ -44,11 +41,8 @@ interface IngredientDao {
             ingredient.name AS name,
             ingredient.purchaseDay AS purchaseDay,
             ingredient.expirationDay AS expirationDay,
-            ingredient.weight AS weight,
-            weight_unit.name AS weightUnit,
             ingredient.description AS description
         FROM ingredient
-        INNER JOIN weight_unit ON ingredient.weightUnitId = weight_unit.id
         WHERE ingredient.name = :name
     """
     )
@@ -61,11 +55,8 @@ interface IngredientDao {
             ingredient.name AS name,
             ingredient.purchaseDay AS purchaseDay,
             ingredient.expirationDay AS expirationDay,
-            ingredient.weight AS weight,
-            weight_unit.name AS weightUnit,
             ingredient.description AS description
         FROM ingredient
-        INNER JOIN weight_unit ON ingredient.weightUnitId = weight_unit.id
     """
     )
     fun getAllIngredients(): Flow<List<IngredientModel>>

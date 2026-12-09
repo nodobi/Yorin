@@ -27,8 +27,6 @@ class IngredientRepositoryImpl(
         name: String,
         purchaseDay: Long,
         expirationDay: Long?,
-        weight: Int,
-        weightUnit: String,
         description: String
     ): Result<Long> = runCatching {
         ingredientLocalDataSource.addIngredient(
@@ -37,8 +35,6 @@ class IngredientRepositoryImpl(
                 name = name,
                 purchaseDay = purchaseDay,
                 expirationDay = expirationDay,
-                weight = weight,
-                weightUnit = weightUnit,
                 description = description
             )
         )
