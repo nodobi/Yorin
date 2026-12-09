@@ -429,14 +429,6 @@ fun ExpiringIngredientCard(
                 style = YorinTheme.typography.body5
             )
 
-            Spacer(modifier = Modifier.width(4.dp))
-
-            YorinText(
-                text = "${ownIngredient.weight}${ownIngredient.weightUnit}",
-                color = YorinTheme.colors.black2,
-                style = YorinTheme.typography.caption2,
-            )
-
             Spacer(modifier = Modifier.width(12.dp))
         }
 

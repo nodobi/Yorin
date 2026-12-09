@@ -8,7 +8,6 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -65,8 +64,6 @@ fun IngredientEditSheet(
     val nameState = rememberTextFieldState(ingredientEditUiState.ingredient?.name ?: "")
     val purchaseState = rememberTextFieldState(ingredientEditUiState.ingredient?.formatPurchaseDate() ?: "")
     val expirationState = rememberTextFieldState(ingredientEditUiState.ingredient?.formatExpirationDate() ?: "")
-    val weightState = rememberTextFieldState(ingredientEditUiState.ingredient?.weight?.toString() ?: "")
-    val weightUnitState = rememberTextFieldState(ingredientEditUiState.ingredient?.weightUnit ?: "")
     val descriptionState = rememberTextFieldState(ingredientEditUiState.ingredient?.description ?: "")
 
     YorinModalBottomSheet(
@@ -83,8 +80,6 @@ fun IngredientEditSheet(
             nameState = nameState,
             purchaseState = purchaseState,
             expirationState = expirationState,
-            weightState = weightState,
-            weightUnitState = weightUnitState,
             descriptionState = descriptionState,
             initialSelectedPurchaseDate = ingredientEditUiState.ingredient?.purchaseDate,
             initialSelectedExpirationDate = ingredientEditUiState.ingredient?.expirationDate,
@@ -136,8 +131,6 @@ fun IngredientEditSheet(
                                 char('-')
                                 day()
                             }),
-                        weight = weightState.text.toString().toInt(),
-                        weightUnit = weightUnitState.text.toString(),
                         description = descriptionState.text.toString(),
                     ) ?: IngredientUiModel(
                         id = -1,
@@ -162,8 +155,8 @@ fun IngredientEditSheet(
                                     day()
                                 })
                         },
-                        weight = weightState.text.toString().toInt(),
-                        weightUnit = weightUnitState.text.toString(),
+                        weight = IngredientUiModel.TEMP_QUANTITY,
+                        weightUnit = IngredientUiModel.TEMP_UNIT,
                         description = descriptionState.text.toString(),
                     )
                 )
@@ -179,8 +172,6 @@ fun IngredientEditLayout(
     nameState: TextFieldState,
     purchaseState: TextFieldState,
     expirationState: TextFieldState,
-    weightState: TextFieldState,
-    weightUnitState: TextFieldState,
     descriptionState: TextFieldState,
     initialSelectedPurchaseDate: LocalDate?,
     initialSelectedExpirationDate: LocalDate?,
@@ -218,25 +209,6 @@ fun IngredientEditLayout(
                 label = stringResource(R.string.ingredient_edit_name_label),
                 placeHolder = stringResource(R.string.ingredient_edit_name_hint)
             )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                LabeledTextField(
-                    modifier = Modifier.weight(1f),
-                    state = weightState,
-                    label = stringResource(R.string.ingredient_edit_amount_label),
-                    placeHolder = stringResource(R.string.ingredient_edit_amount_hint)
-                )
-
-                LabeledTextField(
-                    modifier = Modifier.weight(1f),
-                    state = weightUnitState,
-                    label = stringResource(R.string.ingredient_edit_amount_unit_label),
-                    placeHolder = stringResource(R.string.ingredient_edit_amount_unit_hint)
-                )
-            }
 
             LabeledSpinner(
                 modifier = Modifier.fillMaxWidth(),
@@ -396,8 +368,6 @@ private fun IngredientEditSheetPreview() {
             nameState = rememberTextFieldState(),
             purchaseState = rememberTextFieldState(),
             expirationState = rememberTextFieldState(),
-            weightState = rememberTextFieldState(),
-            weightUnitState = rememberTextFieldState(),
             descriptionState = rememberTextFieldState(),
             initialSelectedPurchaseDate = LocalDate(2026, 7, 21),
             initialSelectedExpirationDate = LocalDate(2026, 7, 21),

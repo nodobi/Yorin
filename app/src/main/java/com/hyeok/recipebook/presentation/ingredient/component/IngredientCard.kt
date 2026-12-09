@@ -31,8 +31,6 @@ fun IngredientCard(
     ingredientName: String,
     remainExpirationDate: Int?,
     expirationDate: String,
-    weight: Int,
-    weightUnit: String,
     modifier: Modifier = Modifier,
     description: String = "",
     onClick: () -> Unit = {},
@@ -95,22 +93,6 @@ fun IngredientCard(
                 ) {
                     Icon(
                         modifier = Modifier.size(12.dp),
-                        imageVector = ImageVector.vectorResource(R.drawable.ic_package),
-                        contentDescription = null
-                    )
-                    YorinText(
-                        modifier = Modifier,
-                        text = "$weight$weightUnit",
-                        style = YorinTheme.typography.caption1
-                    )
-                }
-                Row(
-                    modifier = Modifier,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        modifier = Modifier.size(12.dp),
                         imageVector = ImageVector.vectorResource(R.drawable.ic_calendar),
                         contentDescription = null
                     )
@@ -161,8 +143,6 @@ private fun IngredientCardPreview() {
                 ingredientName = "양파",
                 remainExpirationDate = 10,
                 expirationDate = "2025-01-01",
-                weight = 1,
-                weightUnit = "개",
                 description = ""
             )
 
@@ -170,8 +150,6 @@ private fun IngredientCardPreview() {
                 ingredientName = "양파",
                 remainExpirationDate = 10,
                 expirationDate = "2025-01-01",
-                weight = 1,
-                weightUnit = "개",
                 description = "메모에 해당하는 영역"
             )
 
@@ -179,8 +157,6 @@ private fun IngredientCardPreview() {
                 ingredientName = "양파",
                 remainExpirationDate = null,
                 expirationDate = "보관 3일 째",
-                weight = 1,
-                weightUnit = "개",
                 description = "메모에 해당하는 영역"
             )
         }

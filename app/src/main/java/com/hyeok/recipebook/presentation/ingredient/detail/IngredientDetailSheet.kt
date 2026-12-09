@@ -102,7 +102,6 @@ fun IngredientDetailLayout(
 
             IngredientDetails(
                 modifier = Modifier.fillMaxWidth(),
-                weight = "${ingredientDetailUiState.ingredient.weight}${ingredientDetailUiState.ingredient.weightUnit}",
                 purchaseDate = ingredientDetailUiState.ingredient.formatPurchaseDate() ?: "-",
                 expirationDate = ingredientDetailUiState.ingredient.formatExpirationDate() ?: "-",
             )
@@ -199,7 +198,6 @@ private fun ExpirationProgress(
 @Composable
 private fun IngredientDetails(
     modifier: Modifier = Modifier,
-    weight: String,
     purchaseDate: String,
     expirationDate: String,
 ) {
@@ -207,11 +205,6 @@ private fun IngredientDetails(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        IngredientDetailRow(
-            title = stringResource(R.string.ingredient_detail_amount_title),
-            value = weight
-        )
-
         IngredientDetailRow(
             title = stringResource(R.string.ingredient_detail_purchase_date_title),
             value = purchaseDate
