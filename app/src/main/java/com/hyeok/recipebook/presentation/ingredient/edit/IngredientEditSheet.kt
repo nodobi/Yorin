@@ -108,7 +108,7 @@ fun IngredientEditSheet(
                             day()
                         }
                     )
-                    replace(0, purchaseState.text.length, timestamp)
+                    replace(0, expirationState.text.length, timestamp)
                 }
             },
             onCompleteEdit = {
@@ -122,18 +122,22 @@ fun IngredientEditSheet(
                             char('-')
                             day()
                         }),
-                        expirationDate = LocalDate.parse(
-                            expirationState.text.toString(),
-                            LocalDate.Format {
-                                year()
-                                char('-')
-                                monthNumber()
-                                char('-')
-                                day()
-                            }),
+                        expirationDate = expirationState.text.toString().let { str ->
+                            if (str == "") return@let null
+
+                            LocalDate.parse(
+                                str,
+                                LocalDate.Format {
+                                    year()
+                                    char('-')
+                                    monthNumber()
+                                    char('-')
+                                    day()
+                                })
+                        },
                         description = descriptionState.text.toString(),
                     ) ?: IngredientUiModel(
-                        id = -1,
+                        id = 0,
                         name = nameState.text.toString(),
                         purchaseDate = LocalDate.parse(purchaseState.text.toString(), LocalDate.Format {
                             year()
