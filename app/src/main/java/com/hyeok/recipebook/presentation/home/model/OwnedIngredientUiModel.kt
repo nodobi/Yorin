@@ -15,8 +15,6 @@ data class OwnedIngredientUiModel(
     val purchaseDate: LocalDate,
     val expirationDate: LocalDate?,
     val daysToExpiration: Int?,
-    val weight: Int,
-    val weightUnit: String,
     val description: String
 )
 
@@ -28,7 +26,5 @@ fun IngredientModel.toOwnIngredientUiModel(
     purchaseDate = LocalDate.fromEpochDays(purchaseDay),
     expirationDate = expirationDay?.let { LocalDate.fromEpochDays(it) },
     daysToExpiration = daysToExpiration,
-    weight = weight,
-    weightUnit = weightUnit,
     description = description
 )

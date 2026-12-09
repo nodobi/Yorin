@@ -528,8 +528,6 @@ private fun HomeScreenPreview() {
                 purchaseDate = today.minus(10, DateTimeUnit.DAY),
                 expirationDate = today,
                 daysToExpiration = 0,
-                weight = 100,
-                weightUnit = "g",
                 description = "",
             ),
             OwnedIngredientUiModel(
@@ -538,8 +536,6 @@ private fun HomeScreenPreview() {
                 purchaseDate = today.minus(10, DateTimeUnit.DAY),
                 expirationDate = today.plus(3, DateTimeUnit.DAY),
                 daysToExpiration = 3,
-                weight = 200,
-                weightUnit = "g",
                 description = "",
             ),
             OwnedIngredientUiModel(
@@ -548,8 +544,6 @@ private fun HomeScreenPreview() {
                 purchaseDate = today.minus(10, DateTimeUnit.DAY),
                 expirationDate = today.plus(8, DateTimeUnit.DAY),
                 daysToExpiration = 8,
-                weight = 300,
-                weightUnit = "g",
                 description = "",
             )
         )
@@ -584,8 +578,6 @@ private fun HomeScreenPreview() {
                             name = "재료1",
                             purchaseDay = 0,
                             expirationDay = 0,
-                            weight = 0,
-                            weightUnit = "g",
                             description = "",
                         ),
                         IngredientModel(
@@ -593,8 +585,6 @@ private fun HomeScreenPreview() {
                             name = "재료1",
                             purchaseDay = 0,
                             expirationDay = 0,
-                            weight = 0,
-                            weightUnit = "g",
                             description = "",
                         ),
                         IngredientModel(
@@ -602,8 +592,6 @@ private fun HomeScreenPreview() {
                             name = "재료3재료3재료3재료3재료3재료3재료3재료3재료3재료3재료3재료3재료3재료3",
                             purchaseDay = 0,
                             expirationDay = 0,
-                            weight = 0,
-                            weightUnit = "g",
                             description = "",
                         )
                     )

@@ -155,8 +155,6 @@ fun IngredientEditSheet(
                                     day()
                                 })
                         },
-                        weight = IngredientUiModel.TEMP_QUANTITY,
-                        weightUnit = IngredientUiModel.TEMP_UNIT,
                         description = descriptionState.text.toString(),
                     )
                 )
