@@ -33,7 +33,7 @@ class IngredientDetailViewModel @AssistedInject constructor(
     private val ingredient = ingredientRepository.getIngredient(ingredientId)
         .mapNotNull {
             it!!.toUiModel()
-//            TODO::#89 유효하지 않은 Id 로 조회한 경우 뒤로가기?
+//            TODO::#96 유효하지 않은 Id 로 조회한 경우 뒤로가기?
         }
 
     private val recipes = flow {
@@ -81,7 +81,7 @@ class IngredientDetailViewModel @AssistedInject constructor(
         viewModelScope.launch {
             ingredientRepository.removeIngredient(ingredientId)
                 .onSuccess {
-                    // TODO::#89 화면 전환
+                    // TODO::#96 화면 전환
                 }
                 .onFailure { }
         }

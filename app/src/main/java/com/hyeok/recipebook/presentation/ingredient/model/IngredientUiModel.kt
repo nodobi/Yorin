@@ -16,8 +16,6 @@ data class IngredientUiModel(
     val name: String,
     val purchaseDate: LocalDate,
     val expirationDate: LocalDate?,
-    val weight: Int,
-    val weightUnit: String,
     val description: String
 ) {
     fun formatPurchaseDate(
@@ -50,20 +48,16 @@ data class IngredientUiModel(
             name = "돼지고기",
             purchaseDate = LocalDate(2026, 7, 21),
             expirationDate = LocalDate(2026, 7, 26),
-            weight = 200,
-            weightUnit = "g",
             description = "메모"
         )
 
         @OptIn(ExperimentalTime::class)
-        // TODO::#89 재료 화면 개선하면서 날짜를 파라미터로 제공받을지, 기본값으로 제공할지 결정
+        // TODO::#96 재료 화면 개선하면서 날짜를 파라미터로 제공받을지, 기본값으로 제공할지 결정
         fun empty(): IngredientUiModel = IngredientUiModel(
             id = 0,
             name = "",
             purchaseDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date,
             expirationDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date,
-            weight = 0,
-            weightUnit = "",
             description = "",
         )
     }
@@ -75,8 +69,6 @@ fun IngredientModel.toUiModel(): IngredientUiModel =
         name = name,
         purchaseDate = LocalDate.fromEpochDays(purchaseDay),
         expirationDate = expirationDay?.let { LocalDate.fromEpochDays(it) },
-        weight = weight,
-        weightUnit = weightUnit,
         description = description
     )
 
@@ -86,7 +78,5 @@ fun IngredientUiModel.toModel() =
         name = name,
         purchaseDay = purchaseDate.toEpochDays(),
         expirationDay = expirationDate?.toEpochDays(),
-        weight = weight,
-        weightUnit = weightUnit,
         description = description
     )

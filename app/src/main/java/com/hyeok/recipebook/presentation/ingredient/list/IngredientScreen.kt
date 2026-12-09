@@ -136,8 +136,6 @@ fun IngredientScreen(
                         ingredientName = ingredientItem.name,
                         remainExpirationDate = ingredientsUiState.remainExpirationDays[idx],
                         expirationDate = expirationDate,
-                        weight = ingredientItem.weight,
-                        weightUnit = ingredientItem.weightUnit,
                         description = ingredientItem.description,
                         onClick = {
                             onClickIngredient(ingredientItem)

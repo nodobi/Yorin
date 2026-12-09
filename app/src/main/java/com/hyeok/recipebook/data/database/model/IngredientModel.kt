@@ -5,7 +5,5 @@ class IngredientModel(
     val name: String,
     val purchaseDay: Long,
     val expirationDay: Long?,
-    val weight: Int,
-    val weightUnit: String,
     val description: String,
 )

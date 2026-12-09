@@ -17,8 +17,6 @@ interface IngredientRepository {
         name: String,
         purchaseDay: Long,
         expirationDay: Long?,
-        weight: Int,
-        weightUnit: String,
         description: String,
     ): Result<Long>
 }

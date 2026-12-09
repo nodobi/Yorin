@@ -103,13 +103,7 @@ class RecipeRepositoryImpl @Inject constructor(
             val reason = mutableSetOf<RecommendationReason>()
             val today = timeProvider.today().toEpochDays()
 
-            val missingIngredient = recipeDetail.ingredients.filter { requiredIngredient ->
-                val ownedQuantity = stockMap[requiredIngredient.name].orEmpty().sumOf {
-                    toBaseUnitQuantity(it.weight, it.weightUnit)
-                }
-                val requireQuantity = toBaseUnitQuantity(requiredIngredient.requireQuantity, requiredIngredient.weightUnit)
-                requireQuantity > ownedQuantity
-            }
+            val missingIngredient = recipeDetail.ingredients.filterNot { it.isInStock(stockMap.keys) }
 
             // 같은 이름을 가진 재료들이 모두 소비기한에 가깝다면 모두 포함한다
             val expiringIngredients = recipeDetail.ingredients
@@ -145,23 +139,12 @@ class RecipeRepositoryImpl @Inject constructor(
 
     override suspend fun getReadyToCookRecipes(limit: Int): Result<List<RecipeModel>> = runCatching {
         val recipes = recipeLocalDataSource.getRecipesWithDetails()
-        val ingredients = ingredientLocalDataSource.getIngredients().first()
-
-        // 같은 이름인 재료는 수를 더한다
-        val stockMap = ingredients
-            .groupBy { it.name }
-            .mapValues { (_, ownedIngredient) ->
-                ownedIngredient.sumOf {
-                    toBaseUnitQuantity(it.weight, it.weightUnit)
-                }
-            }
+        val ownedIngredientNames = ingredientLocalDataSource.getIngredients().first()
+            .map { it.name }
+            .toSet()
 
         recipes.filter {
-            it.ingredients.all { requiredIngredient ->
-                val ownedQuantity = stockMap[requiredIngredient.name] ?: 0L
-                val requireQuantity = toBaseUnitQuantity(requiredIngredient.requireQuantity, requiredIngredient.weightUnit)
-                ownedQuantity >= requireQuantity
-            }
+            it.ingredients.all { requiredIngredient -> requiredIngredient.isInStock(ownedIngredientNames) }
         }.take(limit)
     }
 
@@ -170,20 +153,15 @@ class RecipeRepositoryImpl @Inject constructor(
     }
 
     override suspend fun checkStockIngredients(recipeIngredients: List<RecipeIngredientModel>): Result<Set<RecipeIngredientModel>> = runCatching {
-        // 가지고 있는 재료 양 구하기, 이름이 정확하게 일치하는 경우만 구해짐
-        val stockMap = recipeIngredients.associate {
-            it.name to ingredientLocalDataSource.getIngredients(it.name).sumOf { it.weight }
-        }
+        // 이름이 정확하게 일치하는 재료만 보유한 것으로 판단
+        val ownedIngredientNames = recipeIngredients
+            .map { it.name }
+            .filter { name -> ingredientLocalDataSource.getIngredients(name).isNotEmpty() }
+            .toSet()
 
-        recipeIngredients.filter { recipeIngredient ->
-            val ownedQuantity = stockMap[recipeIngredient.name] ?: 0
-            ownedQuantity >= recipeIngredient.requireQuantity
-        }.toSet()
+        recipeIngredients.filter { it.isInStock(ownedIngredientNames) }.toSet()
     }
 }
 
-// 사용자 정의 단위 리팩토링 할 떄 같이 제거
-private fun toBaseUnitQuantity(quantity: Int, unit: String): Long = when (unit) {
-    "kg", "L" -> quantity * 1000L
-    else -> quantity.toLong()
-}
+private fun RecipeIngredientModel.isInStock(ownedIngredientNames: Set<String>): Boolean =
+    name in ownedIngredientNames

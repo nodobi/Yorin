@@ -4,7 +4,6 @@ import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.hyeok.recipebook.data.database.AppDatabase
 import com.hyeok.recipebook.data.database.entity.IngredientEntity
-import com.hyeok.recipebook.data.database.entity.WeightUnitEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -26,15 +25,7 @@ class IngredientDaoTest {
 
 
         runBlocking {
-            val weightUnitDao = db.weightUnitDao()
             val ingredientDao = db.ingredientDao()
-
-            weightUnitDao.run {
-                addUnit(WeightUnitEntity(name = "g"))
-                addUnit(WeightUnitEntity(name = "kg"))
-                addUnit(WeightUnitEntity(name = "ml"))
-                addUnit(WeightUnitEntity(name = "L"))
-            }
 
             ingredientDao.insertIngredient(
                 IngredientEntity(
@@ -42,8 +33,6 @@ class IngredientDaoTest {
                     name = "김치",
                     purchaseDay = LocalDate(2026, 9, 4).toEpochDays(),
                     expirationDay = LocalDate(2026, 9, 6).toEpochDays(),
-                    weight = 100,
-                    weightUnitId = 1,
                     description = ""
                 )
             )
@@ -54,8 +43,6 @@ class IngredientDaoTest {
                     name = "두부",
                     purchaseDay = LocalDate(2026, 9, 4).toEpochDays(),
                     expirationDay = LocalDate(2026, 9, 6).toEpochDays(),
-                    weight = 200,
-                    weightUnitId = 1,
                     description = ""
                 )
             )
@@ -63,10 +50,10 @@ class IngredientDaoTest {
     }
 
     @Test
-    fun 재료_무게_단위_로드_테스트() = runTest {
+    fun 재료_로드_테스트() = runTest {
         val ingredient = db.ingredientDao().getIngredient(1).first()
         assert(ingredient?.id == 1L)
-        assert(ingredient?.weightUnit == "g")
+        assert(ingredient?.name == "김치")
     }
 
     @Test
