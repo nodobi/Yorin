@@ -52,7 +52,7 @@ data class IngredientUiModel(
         )
 
         @OptIn(ExperimentalTime::class)
-        // TODO::#89 재료 화면 개선하면서 날짜를 파라미터로 제공받을지, 기본값으로 제공할지 결정
+        // TODO::#96 재료 화면 개선하면서 날짜를 파라미터로 제공받을지, 기본값으로 제공할지 결정
         fun empty(): IngredientUiModel = IngredientUiModel(
             id = 0,
             name = "",
