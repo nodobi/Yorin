@@ -10,7 +10,6 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
-// REVIEW:: OwnedIngredientUiModel 로 대체하는 것 고려
 data class IngredientUiModel(
     val id: Long,
     val name: String,
