@@ -28,7 +28,7 @@ class IngredientsViewModel @Inject constructor(
 ) : ViewModel() {
     val searchQueryState: TextFieldState = TextFieldState()
 
-    val today = timeProvider
+    private val today = timeProvider
         .observeToday()
         .stateIn(
             scope = viewModelScope,
@@ -52,19 +52,14 @@ class IngredientsViewModel @Inject constructor(
         val currentEpochDays = today.toEpochDays()
 
         IngredientsUiState(
-            ingredients = ingredients.filter { it.name.contains(searchQuery) },
+            ingredients = ingredients
+                .filter { it.name.contains(searchQuery) }
+                .map { it.toItemUiModel(today) },
             expiredCount = ingredients.count {
                 if (it.expirationDate == null) return@count false
 
                 (it.expirationDate.toEpochDays() - currentEpochDays) < 0
             },
-            remainExpirationDays = ingredients.map {
-                if (it.expirationDate == null) return@map null
-
-                (it.expirationDate.toEpochDays() - currentEpochDays).let { remainExpirationDay ->
-                    if (remainExpirationDay < 0) -1 else remainExpirationDay.toInt()
-                }
-            }
         )
     }.stateIn(viewModelScope, SharingStarted.Lazily, IngredientsUiState.empty())
 }
