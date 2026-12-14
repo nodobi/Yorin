@@ -104,8 +104,9 @@ fun EntryProviderScope<NavKey>.ingredientSection(
             creationCallback = { factory -> factory.create(key) }
         )
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val isFinishEdit = (uiState as? IngredientEditUiState.Success)?.isFinishEdit == true
 
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         val snackbarHostState = LocalSnackbarHostState.current
 
         IngredientEditSheet(
@@ -118,10 +119,15 @@ fun EntryProviderScope<NavKey>.ingredientSection(
                 navigator.goBack()
             },
             onComplete = { editUiModel ->
-                navigator.goBack()
-                viewModel.addIngredient(editUiModel)
+                viewModel.completeEdit(editUiModel)
             }
         )
+
+        LaunchedEffect(isFinishEdit) {
+            if (isFinishEdit) {
+                navigator.goBack()
+            }
+        }
 
         LaunchedEffect(uiState) {
             if (uiState is IngredientEditUiState.FailToLoad) {

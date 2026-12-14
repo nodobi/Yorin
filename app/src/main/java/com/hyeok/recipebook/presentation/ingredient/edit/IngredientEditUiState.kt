@@ -12,6 +12,7 @@ sealed interface IngredientEditUiState {
         val purchaseDate: LocalDate,
         val expirationDate: LocalDate?,
         val description: String,
+        val isFinishEdit: Boolean = false,
     ) : IngredientEditUiState
 
     data object FailToLoad : IngredientEditUiState
