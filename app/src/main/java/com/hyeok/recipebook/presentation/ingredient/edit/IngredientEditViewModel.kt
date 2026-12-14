@@ -18,9 +18,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -43,8 +42,8 @@ class IngredientEditViewModel @AssistedInject constructor(
         if (id == null) {
             emit(IngredientEditUiModel.empty(purchaseDate = timeProvider.today()))
         } else {
-            emitAll(
-                ingredientRepository.getIngredient(id).map { it?.toUiModel()?.toEditUiModel() }
+            emit(
+                ingredientRepository.getIngredient(id).firstOrNull()?.toUiModel()?.toEditUiModel()
             )
         }
     }
