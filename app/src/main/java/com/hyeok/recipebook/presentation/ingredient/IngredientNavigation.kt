@@ -2,15 +2,19 @@ package com.hyeok.recipebook.presentation.ingredient
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.hyeok.recipebook.R
+import com.hyeok.recipebook.presentation.LocalSnackbarHostState
 import com.hyeok.recipebook.presentation.ingredient.detail.IngredientDetailSheet
 import com.hyeok.recipebook.presentation.ingredient.detail.IngredientDetailViewModel
 import com.hyeok.recipebook.presentation.ingredient.edit.IngredientEditSheet
+import com.hyeok.recipebook.presentation.ingredient.edit.IngredientEditUiState
 import com.hyeok.recipebook.presentation.ingredient.edit.IngredientEditViewModel
 import com.hyeok.recipebook.presentation.ingredient.list.IngredientRoute
 import com.hyeok.recipebook.presentation.ingredient.list.IngredientsViewModel
@@ -102,6 +106,8 @@ fun EntryProviderScope<NavKey>.ingredientSection(
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+        val snackbarHostState = LocalSnackbarHostState.current
+
         IngredientEditSheet(
             modifier = Modifier
                 .hideKeyboardOnTapOutside(),
@@ -116,5 +122,12 @@ fun EntryProviderScope<NavKey>.ingredientSection(
                 viewModel.addIngredient(editUiModel)
             }
         )
+
+        LaunchedEffect(uiState) {
+            if (uiState is IngredientEditUiState.FailToLoad) {
+                navigator.goBack()
+                snackbarHostState.showMessage(R.string.error_fail_to_load_ingredient)
+            }
+        }
     }
 }
