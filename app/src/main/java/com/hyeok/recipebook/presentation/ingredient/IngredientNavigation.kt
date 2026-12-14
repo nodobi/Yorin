@@ -105,14 +105,15 @@ fun EntryProviderScope<NavKey>.ingredientSection(
         IngredientEditSheet(
             modifier = Modifier
                 .hideKeyboardOnTapOutside(),
-            ingredientEditUiState = uiState,
+            state = uiState,
+            isNewIngredient = key.ingredientId == null,
             sheetState = sheetState,
             onDismiss = {
                 navigator.goBack()
             },
-            onComplete = { ingredientUiModel ->
+            onComplete = { editUiModel ->
                 navigator.goBack()
-                viewModel.addIngredient(ingredientUiModel)
+                viewModel.addIngredient(editUiModel)
             }
         )
     }

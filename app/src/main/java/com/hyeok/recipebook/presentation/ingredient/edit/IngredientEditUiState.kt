@@ -1,17 +1,18 @@
 package com.hyeok.recipebook.presentation.ingredient.edit
 
-import com.hyeok.recipebook.presentation.ingredient.model.IngredientUiModel
+import androidx.compose.runtime.Stable
+import kotlinx.datetime.LocalDate
 
-data class IngredientEditUiState(
-    val ingredient: IngredientUiModel?,
-) {
-    companion object {
-        fun fake(): IngredientEditUiState = IngredientEditUiState(
-            ingredient = IngredientUiModel.fake(),
-        )
+@Stable
+sealed interface IngredientEditUiState {
+    data object Loading : IngredientEditUiState
 
-        fun empty(): IngredientEditUiState = IngredientEditUiState(
-            ingredient = null,
-        )
-    }
+    data class Success(
+        val name: String,
+        val purchaseDate: LocalDate,
+        val expirationDate: LocalDate?,
+        val description: String,
+    ) : IngredientEditUiState
+
+    data object FailToLoad : IngredientEditUiState
 }

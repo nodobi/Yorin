@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.hyeok.recipebook.R
+import com.hyeok.recipebook.data.validation.FormType
 import com.hyeok.recipebook.designsystem.components.ButtonShape
 import com.hyeok.recipebook.designsystem.components.ButtonSize
 import com.hyeok.recipebook.designsystem.components.YorinAppbar
@@ -46,132 +48,95 @@ import com.hyeok.recipebook.designsystem.components.YorinTextButton
 import com.hyeok.recipebook.designsystem.components.YorinTextField
 import com.hyeok.recipebook.designsystem.components.rememberYorinDatePickerState
 import com.hyeok.recipebook.designsystem.theme.YorinTheme
-import com.hyeok.recipebook.presentation.ingredient.model.IngredientUiModel
+import com.hyeok.recipebook.presentation.ingredient.edit.model.IngredientEditUiModel
+import com.hyeok.recipebook.presentation.recipe.component.formfield.BasicFormField
+import com.hyeok.recipebook.presentation.recipe.component.formfield.FormFieldState
+import com.hyeok.recipebook.presentation.recipe.component.formfield.rememberFormFieldState
+import com.hyeok.recipebook.presentation.util.DateTimeUtil
 import com.hyeok.recipebook.presentation.util.ext.toLocalDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format
-import kotlinx.datetime.format.char
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IngredientEditSheet(
-    ingredientEditUiState: IngredientEditUiState,
+    state: IngredientEditUiState,
+    isNewIngredient: Boolean,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(),
     onDismiss: () -> Unit = {},
-    onComplete: (IngredientUiModel) -> Unit = {}
+    onComplete: (IngredientEditUiModel) -> Unit = {}
 ) {
-    val nameState = rememberTextFieldState(ingredientEditUiState.ingredient?.name ?: "")
-    val purchaseState = rememberTextFieldState(ingredientEditUiState.ingredient?.formatPurchaseDate() ?: "")
-    val expirationState = rememberTextFieldState(ingredientEditUiState.ingredient?.formatExpirationDate() ?: "")
-    val descriptionState = rememberTextFieldState(ingredientEditUiState.ingredient?.description ?: "")
+    when (state) {
+        IngredientEditUiState.Loading, IngredientEditUiState.FailToLoad -> Unit
 
-    YorinModalBottomSheet(
-        modifier = Modifier.fillMaxWidth(),
-        sheetState = sheetState,
-        onDismiss = onDismiss
-    ) {
-        IngredientEditLayout(
-            modifier = modifier,
-            title = if (ingredientEditUiState.ingredient == null)
-                stringResource(R.string.ingredient_edit_add_title)
-            else
-                stringResource(R.string.ingredient_edit_edit_title),
-            nameState = nameState,
-            purchaseState = purchaseState,
-            expirationState = expirationState,
-            descriptionState = descriptionState,
-            initialSelectedPurchaseDate = ingredientEditUiState.ingredient?.purchaseDate,
-            initialSelectedExpirationDate = ingredientEditUiState.ingredient?.expirationDate,
-            onChangePurchaseDate = { utcEpochMilliseconds ->
-                purchaseState.edit {
-                    val timestamp = utcEpochMilliseconds.toLocalDate().format(
-                        LocalDate.Format {
-                            year()
-                            char('-')
-                            monthNumber()
-                            char('-')
-                            day()
+        is IngredientEditUiState.Success -> {
+            val name = rememberFormFieldState(state.name, FormType.IngredientName)
+            val purchaseState = rememberTextFieldState(
+                state.purchaseDate.format(DateTimeUtil.Patterns.YYYYMMDD)
+            )
+            val expirationState = rememberTextFieldState(
+                state.expirationDate?.format(DateTimeUtil.Patterns.YYYYMMDD) ?: ""
+            )
+            val descriptionState = rememberTextFieldState(state.description)
+
+            YorinModalBottomSheet(
+                modifier = Modifier.fillMaxWidth(),
+                sheetState = sheetState,
+                onDismiss = onDismiss
+            ) {
+                IngredientEditLayout(
+                    modifier = modifier,
+                    title = if (isNewIngredient)
+                        stringResource(R.string.ingredient_edit_add_title)
+                    else
+                        stringResource(R.string.ingredient_edit_edit_title),
+                    name = name,
+                    purchaseState = purchaseState,
+                    expirationState = expirationState,
+                    descriptionState = descriptionState,
+                    initialSelectedPurchaseDate = state.purchaseDate,
+                    initialSelectedExpirationDate = state.expirationDate,
+                    onChangePurchaseDate = { utcEpochMilliseconds ->
+                        purchaseState.setTextAndPlaceCursorAtEnd(
+                            utcEpochMilliseconds.toLocalDate().format(DateTimeUtil.Patterns.YYYYMMDD)
+                        )
+                    },
+                    onChangeExpirationDate = { utcEpochMilliseconds ->
+                        expirationState.setTextAndPlaceCursorAtEnd(
+                            utcEpochMilliseconds.toLocalDate().format(DateTimeUtil.Patterns.YYYYMMDD)
+                        )
+                    },
+                    onCompleteEdit = {
+                        name.revealError()
+
+                        if (name.isValid) {
+                            onComplete(
+                                IngredientEditUiModel(
+                                    name = name.text,
+                                    purchaseDate = LocalDate.parse(
+                                        purchaseState.text,
+                                        DateTimeUtil.Patterns.YYYYMMDD
+                                    ),
+                                    expirationDate = expirationState.text
+                                        .takeIf { it.isNotEmpty() }
+                                        ?.let { LocalDate.parse(it, DateTimeUtil.Patterns.YYYYMMDD) },
+                                    description = descriptionState.text.toString(),
+                                )
+                            )
                         }
-                    )
-                    replace(0, purchaseState.text.length, timestamp)
-                }
-            },
-            onChangeExpirationDate = { utcEpochMilliseconds ->
-                expirationState.edit {
-                    val timestamp = utcEpochMilliseconds.toLocalDate().format(
-                        LocalDate.Format {
-                            year()
-                            char('-')
-                            monthNumber()
-                            char('-')
-                            day()
-                        }
-                    )
-                    replace(0, expirationState.text.length, timestamp)
-                }
-            },
-            onCompleteEdit = {
-                onComplete(
-                    ingredientEditUiState.ingredient?.copy(
-                        name = nameState.text.toString(),
-                        purchaseDate = LocalDate.parse(purchaseState.text.toString(), LocalDate.Format {
-                            year()
-                            char('-')
-                            monthNumber()
-                            char('-')
-                            day()
-                        }),
-                        expirationDate = expirationState.text.toString().let { str ->
-                            if (str == "") return@let null
-
-                            LocalDate.parse(
-                                str,
-                                LocalDate.Format {
-                                    year()
-                                    char('-')
-                                    monthNumber()
-                                    char('-')
-                                    day()
-                                })
-                        },
-                        description = descriptionState.text.toString(),
-                    ) ?: IngredientUiModel(
-                        id = 0,
-                        name = nameState.text.toString(),
-                        purchaseDate = LocalDate.parse(purchaseState.text.toString(), LocalDate.Format {
-                            year()
-                            char('-')
-                            monthNumber()
-                            char('-')
-                            day()
-                        }),
-                        expirationDate = expirationState.text.toString().let { str ->
-                            if (str == "") return@let null
-
-                            LocalDate.parse(
-                                str,
-                                LocalDate.Format {
-                                    year()
-                                    char('-')
-                                    monthNumber()
-                                    char('-')
-                                    day()
-                                })
-                        },
-                        description = descriptionState.text.toString(),
-                    )
+                    },
+                    onDismiss = onDismiss
                 )
-            },
-            onDismiss = onDismiss
-        )
+            }
+        }
     }
 }
 
 @Composable
 fun IngredientEditLayout(
     title: String,
-    nameState: TextFieldState,
+    name: FormFieldState,
     purchaseState: TextFieldState,
     expirationState: TextFieldState,
     descriptionState: TextFieldState,
@@ -205,9 +170,9 @@ fun IngredientEditLayout(
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            LabeledTextField(
+            LabeledFormField(
                 modifier = Modifier.fillMaxWidth(),
-                state = nameState,
+                state = name,
                 label = stringResource(R.string.ingredient_edit_name_label),
                 placeHolder = stringResource(R.string.ingredient_edit_name_hint)
             )
@@ -254,6 +219,34 @@ fun IngredientEditLayout(
                 onClick = onCompleteEdit
             )
         }
+    }
+}
+
+@Composable
+private fun LabeledFormField(
+    label: String,
+    state: FormFieldState,
+    modifier: Modifier = Modifier,
+    placeHolder: String = ""
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        YorinText(
+            modifier = Modifier
+                .fillMaxWidth(),
+            text = label,
+            textAlign = TextAlign.Start,
+            style = YorinTheme.typography.body2
+        )
+
+        BasicFormField(
+            modifier = Modifier
+                .fillMaxWidth(),
+            state = state,
+            placeHolder = placeHolder
+        )
     }
 }
 
@@ -367,7 +360,7 @@ private fun IngredientEditSheetPreview() {
         IngredientEditLayout(
             modifier = Modifier.background(YorinTheme.colors.black7),
             title = stringResource(R.string.ingredient_edit_add_title),
-            nameState = rememberTextFieldState(),
+            name = rememberFormFieldState("", FormType.IngredientName),
             purchaseState = rememberTextFieldState(),
             expirationState = rememberTextFieldState(),
             descriptionState = rememberTextFieldState(),
