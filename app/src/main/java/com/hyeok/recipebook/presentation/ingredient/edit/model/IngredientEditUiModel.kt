@@ -10,7 +10,16 @@ data class IngredientEditUiModel(
     val purchaseDate: LocalDate,
     val expirationDate: LocalDate?,
     val description: String,
-)
+) {
+    companion object {
+        fun empty(purchaseDate: LocalDate) = IngredientEditUiModel(
+            name = "",
+            purchaseDate = purchaseDate,
+            expirationDate = null,
+            description = "",
+        )
+    }
+}
 
 fun IngredientUiModel.toEditUiModel(): IngredientEditUiModel = IngredientEditUiModel(
     name = name,

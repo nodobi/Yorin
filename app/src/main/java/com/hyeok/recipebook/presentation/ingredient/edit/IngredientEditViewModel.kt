@@ -2,11 +2,11 @@ package com.hyeok.recipebook.presentation.ingredient.edit
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hyeok.recipebook.core.time.TimeProvider
 import com.hyeok.recipebook.data.repository.IngredientRepository
 import com.hyeok.recipebook.presentation.ingredient.IngredientEditNavKey
 import com.hyeok.recipebook.presentation.ingredient.edit.model.IngredientEditUiModel
 import com.hyeok.recipebook.presentation.ingredient.edit.model.toEditUiModel
-import com.hyeok.recipebook.presentation.ingredient.model.IngredientUiModel
 import com.hyeok.recipebook.presentation.ingredient.model.toUiModel
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -25,6 +25,7 @@ import timber.log.Timber
 @HiltViewModel(assistedFactory = IngredientEditViewModel.Factory::class)
 class IngredientEditViewModel @AssistedInject constructor(
     private val ingredientRepository: IngredientRepository,
+    private val timeProvider: TimeProvider,
     @Assisted navKey: IngredientEditNavKey
 ) : ViewModel() {
     // 새로운 재료를 추가할 때 null
@@ -34,7 +35,7 @@ class IngredientEditViewModel @AssistedInject constructor(
         val id = ingredientId
 
         if (id == null) {
-            emit(IngredientUiModel.empty().toEditUiModel())
+            emit(IngredientEditUiModel.empty(purchaseDate = timeProvider.today()))
         } else {
             emitAll(
                 ingredientRepository.getIngredient(id).map { it?.toUiModel()?.toEditUiModel() }
