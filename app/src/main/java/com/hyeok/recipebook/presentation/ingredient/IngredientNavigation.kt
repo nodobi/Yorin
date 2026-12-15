@@ -12,6 +12,7 @@ import androidx.navigation3.runtime.NavKey
 import com.hyeok.recipebook.R
 import com.hyeok.recipebook.presentation.LocalSnackbarHostState
 import com.hyeok.recipebook.presentation.ingredient.detail.IngredientDetailSheet
+import com.hyeok.recipebook.presentation.ingredient.detail.IngredientDetailUiState
 import com.hyeok.recipebook.presentation.ingredient.detail.IngredientDetailViewModel
 import com.hyeok.recipebook.presentation.ingredient.edit.IngredientEditSheet
 import com.hyeok.recipebook.presentation.ingredient.edit.IngredientEditUiState
@@ -78,23 +79,48 @@ fun EntryProviderScope<NavKey>.ingredientSection(
         val viewModel = hiltViewModel<IngredientDetailViewModel, IngredientDetailViewModel.Factory>(
             creationCallback = { factory -> factory.create(key) }
         )
-        val ingredientDetailUiState by viewModel.uiState.collectAsStateWithLifecycle()
+        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+        val snackbarHostState = LocalSnackbarHostState.current
 
         IngredientDetailSheet(
             modifier = Modifier
                 .hideKeyboardOnTapOutside(),
-            ingredientDetailUiState = ingredientDetailUiState,
+            state = uiState,
             onDismiss = {
                 navigator.goBack()
             },
             onClickRecipe = {},
             onEditIngredient = {
-                navigator.replace(IngredientEditNavKey(ingredientDetailUiState.ingredient.id))
+                navigator.replace(IngredientEditNavKey(key.ingredientId))
             },
             onDeleteIngredient = {
-                viewModel.removeIngredient(ingredientDetailUiState.ingredient.id)
+                viewModel.removeIngredient()
             }
         )
+
+        LaunchedEffect(uiState) {
+            when (val state = uiState) {
+                IngredientDetailUiState.Loading -> Unit
+                IngredientDetailUiState.IngredientNotFound -> {
+                    navigator.goBack()
+                    snackbarHostState.showMessage(R.string.error_ingredient_not_found)
+                }
+
+                IngredientDetailUiState.FailToLoad -> {
+                    navigator.goBack()
+                    snackbarHostState.showMessage(R.string.error_fail_to_load_ingredient)
+                }
+
+                is IngredientDetailUiState.Success -> {
+                    if (state.isRemoved) {
+                        navigator.goBack()
+                    } else if(state.isRemoveFailed) {
+                        snackbarHostState.showMessage(R.string.error_fail_to_remove_ingredient)
+                    }
+                }
+            }
+        }
     }
 
     entry<IngredientEditNavKey>(

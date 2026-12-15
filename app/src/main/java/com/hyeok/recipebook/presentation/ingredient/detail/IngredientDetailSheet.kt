@@ -39,7 +39,7 @@ import com.hyeok.recipebook.designsystem.theme.YorinTheme
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IngredientDetailSheet(
-    ingredientDetailUiState: IngredientDetailUiState,
+    state: IngredientDetailUiState,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(),
     onDismiss: () -> Unit = {},
@@ -47,25 +47,33 @@ fun IngredientDetailSheet(
     onEditIngredient: () -> Unit = {},
     onDeleteIngredient: () -> Unit = {}
 ) {
-    YorinModalBottomSheet(
-        modifier = Modifier.fillMaxWidth(),
-        sheetState = sheetState,
-        onDismiss = onDismiss
-    ) {
-        IngredientDetailLayout(
-            modifier = modifier,
-            ingredientDetailUiState = ingredientDetailUiState,
-            onDismiss = onDismiss,
-            onClickRecipe = onClickRecipe,
-            onEditIngredient = onEditIngredient,
-            onDeleteIngredient = onDeleteIngredient
-        )
+    when (state) {
+        IngredientDetailUiState.Loading,
+        IngredientDetailUiState.IngredientNotFound,
+        IngredientDetailUiState.FailToLoad -> Unit
+
+        is IngredientDetailUiState.Success -> {
+            YorinModalBottomSheet(
+                modifier = Modifier.fillMaxWidth(),
+                sheetState = sheetState,
+                onDismiss = onDismiss
+            ) {
+                IngredientDetailLayout(
+                    modifier = modifier,
+                    state = state,
+                    onDismiss = onDismiss,
+                    onClickRecipe = onClickRecipe,
+                    onEditIngredient = onEditIngredient,
+                    onDeleteIngredient = onDeleteIngredient
+                )
+            }
+        }
     }
 }
 
 @Composable
 fun IngredientDetailLayout(
-    ingredientDetailUiState: IngredientDetailUiState,
+    state: IngredientDetailUiState.Success,
     modifier: Modifier = Modifier,
     onDismiss: () -> Unit = {},
     onClickRecipe: (String) -> Unit = {},
@@ -76,7 +84,7 @@ fun IngredientDetailLayout(
         modifier = modifier,
     ) {
         YorinAppbar(
-            title = ingredientDetailUiState.ingredient.name,
+            title = state.ingredient.name,
             titleAlignment = Alignment.CenterStart,
             action = {
                 Icon(
@@ -96,25 +104,25 @@ fun IngredientDetailLayout(
         ) {
             ExpirationProgress(
                 modifier = Modifier.fillMaxWidth(),
-                progress = ingredientDetailUiState.expirationProgress,
-                remainExpirationDate = ingredientDetailUiState.remainExpirationDays,
+                progress = state.expirationProgress,
+                remainExpirationDate = state.remainExpirationDays,
             )
 
             IngredientDetails(
                 modifier = Modifier.fillMaxWidth(),
-                purchaseDate = ingredientDetailUiState.ingredient.formatPurchaseDate() ?: "-",
-                expirationDate = ingredientDetailUiState.ingredient.formatExpirationDate() ?: "-",
+                purchaseDate = state.ingredient.formatPurchaseDate(),
+                expirationDate = state.ingredient.formatExpirationDate() ?: "-",
             )
 
             IngredientDescription(
                 modifier = Modifier.fillMaxWidth(),
-                description = ingredientDetailUiState.ingredient.description
+                description = state.ingredient.description
             )
 
-            if (ingredientDetailUiState.relatedRecipes.isNotEmpty()) {
+            if (state.relatedRecipes.isNotEmpty()) {
                 IngredientRecipes(
                     modifier = Modifier.fillMaxWidth(),
-                    recipes = ingredientDetailUiState.relatedRecipes,
+                    recipes = state.relatedRecipes,
                     onClick = onClickRecipe
                 )
             }
@@ -156,7 +164,8 @@ private fun ExpirationProgress(
 ) {
     val remainText = remainExpirationDate?.let {
         stringResource(
-            R.string.ingredient_remain_expiration_days, it)
+            R.string.ingredient_remain_expiration_days, it
+        )
     } ?: "?일 남음"
 
     YorinCard(
@@ -184,7 +193,7 @@ private fun ExpirationProgress(
             }
 
             YorinProgressBar(
-                progress = if(remainExpirationDate == null) 0.5f else progress,
+                progress = if (remainExpirationDate == null) 0.5f else progress,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp),
@@ -344,7 +353,7 @@ private fun IngredientDetailSheetPreview() {
             modifier = Modifier
                 .fillMaxWidth()
                 .background(YorinTheme.colors.black7),
-            ingredientDetailUiState = IngredientDetailUiState.fake()
+            state = IngredientDetailUiState.Success.fake()
         )
     }
 }
