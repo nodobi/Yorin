@@ -45,7 +45,8 @@ fun IngredientDetailSheet(
     onDismiss: () -> Unit = {},
     onClickRecipe: (String) -> Unit = {},
     onEditIngredient: () -> Unit = {},
-    onDeleteIngredient: () -> Unit = {}
+    onDeleteIngredient: () -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {}
 ) {
     when (state) {
         IngredientDetailUiState.Loading,
@@ -64,7 +65,8 @@ fun IngredientDetailSheet(
                     onDismiss = onDismiss,
                     onClickRecipe = onClickRecipe,
                     onEditIngredient = onEditIngredient,
-                    onDeleteIngredient = onDeleteIngredient
+                    onDeleteIngredient = onDeleteIngredient,
+                    snackbarHost = snackbarHost
                 )
             }
         }
@@ -78,7 +80,8 @@ fun IngredientDetailLayout(
     onDismiss: () -> Unit = {},
     onClickRecipe: (String) -> Unit = {},
     onEditIngredient: () -> Unit = {},
-    onDeleteIngredient: () -> Unit = {}
+    onDeleteIngredient: () -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {}
 ) {
     Column(
         modifier = modifier,
@@ -97,35 +100,40 @@ fun IngredientDetailLayout(
                 )
             }
         )
-        Column(
-            modifier = Modifier
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+        Box(
+            contentAlignment = Alignment.BottomCenter
         ) {
-            ExpirationProgress(
-                modifier = Modifier.fillMaxWidth(),
-                progress = state.expirationProgress,
-                remainExpirationDate = state.remainExpirationDays,
-            )
-
-            IngredientDetails(
-                modifier = Modifier.fillMaxWidth(),
-                purchaseDate = state.ingredient.formatPurchaseDate(),
-                expirationDate = state.ingredient.formatExpirationDate() ?: "-",
-            )
-
-            IngredientDescription(
-                modifier = Modifier.fillMaxWidth(),
-                description = state.ingredient.description
-            )
-
-            if (state.relatedRecipes.isNotEmpty()) {
-                IngredientRecipes(
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                ExpirationProgress(
                     modifier = Modifier.fillMaxWidth(),
-                    recipes = state.relatedRecipes,
-                    onClick = onClickRecipe
+                    progress = state.expirationProgress,
+                    remainExpirationDate = state.remainExpirationDays,
                 )
+
+                IngredientDetails(
+                    modifier = Modifier.fillMaxWidth(),
+                    purchaseDate = state.ingredient.formatPurchaseDate(),
+                    expirationDate = state.ingredient.formatExpirationDate() ?: "-",
+                )
+
+                IngredientDescription(
+                    modifier = Modifier.fillMaxWidth(),
+                    description = state.ingredient.description
+                )
+
+                if (state.relatedRecipes.isNotEmpty()) {
+                    IngredientRecipes(
+                        modifier = Modifier.fillMaxWidth(),
+                        recipes = state.relatedRecipes,
+                        onClick = onClickRecipe
+                    )
+                }
             }
+            snackbarHost()
         }
         HorizontalDivider(color = YorinTheme.colors.black5)
         Row(

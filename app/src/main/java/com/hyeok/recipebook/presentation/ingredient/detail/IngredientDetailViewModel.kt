@@ -100,6 +100,10 @@ class IngredientDetailViewModel @AssistedInject constructor(
         }
     }
 
+    fun consumeRemoveFailure() {
+        _isRemoveFailed.value = false
+    }
+
     @AssistedFactory
     interface Factory {
         fun create(navKey: IngredientDetailNavKey): IngredientDetailViewModel

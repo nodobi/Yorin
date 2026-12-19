@@ -1,6 +1,7 @@
 package com.hyeok.recipebook.presentation.ingredient
 
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,6 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.hyeok.recipebook.R
+import com.hyeok.recipebook.designsystem.components.YorinSnackbar
 import com.hyeok.recipebook.presentation.LocalSnackbarHostState
 import com.hyeok.recipebook.presentation.ingredient.detail.IngredientDetailSheet
 import com.hyeok.recipebook.presentation.ingredient.detail.IngredientDetailUiState
@@ -96,6 +98,12 @@ fun EntryProviderScope<NavKey>.ingredientSection(
             },
             onDeleteIngredient = {
                 viewModel.removeIngredient()
+            },
+            snackbarHost = {
+                SnackbarHost(
+                    hostState = snackbarHostState.hostState,
+                    snackbar = { YorinSnackbar(it) }
+                )
             }
         )
 
@@ -117,6 +125,7 @@ fun EntryProviderScope<NavKey>.ingredientSection(
                         navigator.goBack()
                     } else if(state.isRemoveFailed) {
                         snackbarHostState.showMessage(R.string.error_fail_to_remove_ingredient)
+                        viewModel.consumeRemoveFailure()
                     }
                 }
             }
