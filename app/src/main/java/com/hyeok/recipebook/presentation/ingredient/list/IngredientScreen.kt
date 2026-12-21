@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.HorizontalDivider
@@ -30,18 +30,15 @@ import com.hyeok.recipebook.designsystem.components.YorinSearchbar
 import com.hyeok.recipebook.designsystem.theme.YorinTheme
 import com.hyeok.recipebook.presentation.ingredient.component.ExpirationWarningCard
 import com.hyeok.recipebook.presentation.ingredient.component.IngredientCard
-import com.hyeok.recipebook.presentation.ingredient.model.IngredientUiModel
+import com.hyeok.recipebook.presentation.util.DateTimeUtil
 import com.hyeok.recipebook.presentation.util.ext.hideKeyboardOnTapOutside
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.until
+import kotlinx.datetime.format
 
 @Composable
 fun IngredientRoute(
     ingredientsUiState: IngredientsUiState,
-    today: LocalDate,
     searchQueryState: TextFieldState = rememberTextFieldState(),
-    onClickIngredient: (IngredientUiModel) -> Unit = {},
+    onClickIngredient: (Long) -> Unit = {},
     onClickAddIngredient: () -> Unit = {}
 ) {
     IngredientScreen(
@@ -50,9 +47,8 @@ fun IngredientRoute(
             .hideKeyboardOnTapOutside(),
         searchQueryState = searchQueryState,
         ingredientsUiState = ingredientsUiState,
-        today = today,
-        onClickIngredient = { ingredient ->
-            onClickIngredient(ingredient)
+        onClickIngredient = { ingredientId ->
+            onClickIngredient(ingredientId)
         },
         onClickAddIngredient = {
             onClickAddIngredient()
@@ -63,10 +59,9 @@ fun IngredientRoute(
 @Composable
 fun IngredientScreen(
     ingredientsUiState: IngredientsUiState,
-    today: LocalDate,
     modifier: Modifier = Modifier,
     searchQueryState: TextFieldState = rememberTextFieldState(),
-    onClickIngredient: (IngredientUiModel) -> Unit = {},
+    onClickIngredient: (Long) -> Unit = {},
     onClickAddIngredient: () -> Unit = {}
 ) {
     Column(
@@ -122,11 +117,11 @@ fun IngredientScreen(
                     }
                 }
 
-                itemsIndexed(ingredientsUiState.ingredients) { idx, ingredientItem ->
-                    val expirationDate = ingredientItem.formatExpirationDate()
+                items(ingredientsUiState.ingredients) { ingredientItem ->
+                    val expirationDate = ingredientItem.expirationDate?.format(DateTimeUtil.Patterns.YYYYMMDD)
                         ?: stringResource(
                             R.string.ingredient_after_purchase_days,
-                            ingredientItem.purchaseDate.until(today, DateTimeUnit.DAY)
+                            ingredientItem.daysSincePurchase
                         )
 
                     IngredientCard(
@@ -134,11 +129,11 @@ fun IngredientScreen(
                             .fillMaxWidth()
                             .wrapContentHeight(),
                         ingredientName = ingredientItem.name,
-                        remainExpirationDate = ingredientsUiState.remainExpirationDays[idx],
+                        remainExpirationDate = ingredientItem.remainExpirationDays,
                         expirationDate = expirationDate,
                         description = ingredientItem.description,
                         onClick = {
-                            onClickIngredient(ingredientItem)
+                            onClickIngredient(ingredientItem.id)
                         }
                     )
                 }
@@ -154,7 +149,6 @@ private fun IngredientScreenPreview() {
     YorinTheme {
         IngredientScreen(
             ingredientsUiState = IngredientsUiState.fake(),
-            today = LocalDate(2026, 7, 21)
         )
     }
 }

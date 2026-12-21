@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.hyeok.recipebook.R
 import com.hyeok.recipebook.designsystem.theme.YorinTheme
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -36,7 +37,7 @@ fun YorinSnackbar(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         action = snackbarData.visuals.actionLabel?.let {
             @Composable {
-                Timber.e("Action 을 사용하는 스낵바는 사용을 자제")
+                Timber.i("Action 을 사용하는 스낵바 사용 자제")
                 YorinText(
                     text = it,
                     style = YorinTheme.typography.button2
@@ -76,11 +77,17 @@ class YorinSnackbarHostState(
     private val appScope: CoroutineScope,
     private val context: Context
 ) {
+    private var prevMessage: String? = null
+    private var prevJob: Job? = null
+
     fun showMessage(
         message: String,
         withDismissAction: Boolean = false
     ) {
-        appScope.launch {
+        if (message == prevMessage && prevJob?.isActive == true) return
+
+        prevMessage = message
+        prevJob = appScope.launch {
             hostState.showSnackbar(
                 message = message,
                 withDismissAction = withDismissAction
@@ -92,12 +99,7 @@ class YorinSnackbarHostState(
         @StringRes resId: Int,
         withDismissAction: Boolean = false
     ) {
-        appScope.launch {
-            hostState.showSnackbar(
-                message = context.getString(resId),
-                withDismissAction = withDismissAction
-            )
-        }
+        showMessage(context.getString(resId), withDismissAction)
     }
 }
 

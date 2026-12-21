@@ -140,7 +140,7 @@ fun EntryProviderScope<NavKey>.recipeSection(
         )
 
         LaunchedEffect(uiState) {
-            when (uiState) {
+            when (val uiState = uiState) {
                 RecipeEditUiState.Loading -> Unit
                 RecipeEditUiState.FailToLoad -> {
                     navigator.goBack()
@@ -148,8 +148,6 @@ fun EntryProviderScope<NavKey>.recipeSection(
                 }
 
                 is RecipeEditUiState.Success -> {
-                    val uiState = uiState as RecipeEditUiState.Success
-
                     if (uiState.isFinishEdit && uiState.updatedRecipeId != null) {
                         if (key.recipeId == null) {
                             navigator.replace(RecipeDetailNavKey(uiState.updatedRecipeId))

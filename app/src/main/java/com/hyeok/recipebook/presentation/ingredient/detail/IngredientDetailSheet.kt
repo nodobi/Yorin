@@ -39,44 +39,55 @@ import com.hyeok.recipebook.designsystem.theme.YorinTheme
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IngredientDetailSheet(
-    ingredientDetailUiState: IngredientDetailUiState,
+    state: IngredientDetailUiState,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(),
     onDismiss: () -> Unit = {},
     onClickRecipe: (String) -> Unit = {},
     onEditIngredient: () -> Unit = {},
-    onDeleteIngredient: () -> Unit = {}
+    onDeleteIngredient: () -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {}
 ) {
-    YorinModalBottomSheet(
-        modifier = Modifier.fillMaxWidth(),
-        sheetState = sheetState,
-        onDismiss = onDismiss
-    ) {
-        IngredientDetailLayout(
-            modifier = modifier,
-            ingredientDetailUiState = ingredientDetailUiState,
-            onDismiss = onDismiss,
-            onClickRecipe = onClickRecipe,
-            onEditIngredient = onEditIngredient,
-            onDeleteIngredient = onDeleteIngredient
-        )
+    when (state) {
+        IngredientDetailUiState.Loading,
+        IngredientDetailUiState.IngredientNotFound,
+        IngredientDetailUiState.FailToLoad -> Unit
+
+        is IngredientDetailUiState.Success -> {
+            YorinModalBottomSheet(
+                modifier = Modifier.fillMaxWidth(),
+                sheetState = sheetState,
+                onDismiss = onDismiss
+            ) {
+                IngredientDetailLayout(
+                    modifier = modifier,
+                    state = state,
+                    onDismiss = onDismiss,
+                    onClickRecipe = onClickRecipe,
+                    onEditIngredient = onEditIngredient,
+                    onDeleteIngredient = onDeleteIngredient,
+                    snackbarHost = snackbarHost
+                )
+            }
+        }
     }
 }
 
 @Composable
 fun IngredientDetailLayout(
-    ingredientDetailUiState: IngredientDetailUiState,
+    state: IngredientDetailUiState.Success,
     modifier: Modifier = Modifier,
     onDismiss: () -> Unit = {},
     onClickRecipe: (String) -> Unit = {},
     onEditIngredient: () -> Unit = {},
-    onDeleteIngredient: () -> Unit = {}
+    onDeleteIngredient: () -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {}
 ) {
     Column(
         modifier = modifier,
     ) {
         YorinAppbar(
-            title = ingredientDetailUiState.ingredient.name,
+            title = state.ingredient.name,
             titleAlignment = Alignment.CenterStart,
             action = {
                 Icon(
@@ -89,35 +100,40 @@ fun IngredientDetailLayout(
                 )
             }
         )
-        Column(
-            modifier = Modifier
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+        Box(
+            contentAlignment = Alignment.BottomCenter
         ) {
-            ExpirationProgress(
-                modifier = Modifier.fillMaxWidth(),
-                progress = ingredientDetailUiState.expirationProgress,
-                remainExpirationDate = ingredientDetailUiState.remainExpirationDays,
-            )
-
-            IngredientDetails(
-                modifier = Modifier.fillMaxWidth(),
-                purchaseDate = ingredientDetailUiState.ingredient.formatPurchaseDate() ?: "-",
-                expirationDate = ingredientDetailUiState.ingredient.formatExpirationDate() ?: "-",
-            )
-
-            IngredientDescription(
-                modifier = Modifier.fillMaxWidth(),
-                description = ingredientDetailUiState.ingredient.description
-            )
-
-            if (ingredientDetailUiState.relatedRecipes.isNotEmpty()) {
-                IngredientRecipes(
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                ExpirationProgress(
                     modifier = Modifier.fillMaxWidth(),
-                    recipes = ingredientDetailUiState.relatedRecipes,
-                    onClick = onClickRecipe
+                    progress = state.expirationProgress,
+                    remainExpirationDate = state.remainExpirationDays,
                 )
+
+                IngredientDetails(
+                    modifier = Modifier.fillMaxWidth(),
+                    purchaseDate = state.ingredient.formatPurchaseDate(),
+                    expirationDate = state.ingredient.formatExpirationDate() ?: "-",
+                )
+
+                IngredientDescription(
+                    modifier = Modifier.fillMaxWidth(),
+                    description = state.ingredient.description
+                )
+
+                if (state.relatedRecipes.isNotEmpty()) {
+                    IngredientRecipes(
+                        modifier = Modifier.fillMaxWidth(),
+                        recipes = state.relatedRecipes,
+                        onClick = onClickRecipe
+                    )
+                }
             }
+            snackbarHost()
         }
         HorizontalDivider(color = YorinTheme.colors.black5)
         Row(
@@ -156,7 +172,8 @@ private fun ExpirationProgress(
 ) {
     val remainText = remainExpirationDate?.let {
         stringResource(
-            R.string.ingredient_remain_expiration_days, it)
+            R.string.ingredient_remain_expiration_days, it
+        )
     } ?: "?일 남음"
 
     YorinCard(
@@ -184,7 +201,7 @@ private fun ExpirationProgress(
             }
 
             YorinProgressBar(
-                progress = if(remainExpirationDate == null) 0.5f else progress,
+                progress = if (remainExpirationDate == null) 0.5f else progress,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp),
@@ -344,7 +361,7 @@ private fun IngredientDetailSheetPreview() {
             modifier = Modifier
                 .fillMaxWidth()
                 .background(YorinTheme.colors.black7),
-            ingredientDetailUiState = IngredientDetailUiState.fake()
+            state = IngredientDetailUiState.Success.fake()
         )
     }
 }
