@@ -15,9 +15,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import org.junit.After
-import org.junit.Assert
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -118,7 +118,7 @@ class RecipeDaoTest {
     fun 레시피_요약_모델_로드_테스트() = runTest {
         val recipeSummaries = recipeDao.getRecipesSummaries().first()
         println(recipeSummaries)
-        Assert.assertTrue(recipeSummaries[0].rawIngredients == "재료1,재료2,재료3")
+        assertEquals("재료1, 재료2, 재료3", recipeSummaries[0].rawIngredients)
     }
 
     @Test
@@ -126,7 +126,7 @@ class RecipeDaoTest {
         val recipeWithDetails = recipeDao.getRecipeWithDetailsByRecipeId(1L).first()!!
         println(recipeWithDetails)
 
-        Assert.assertTrue(recipeWithDetails.records.isNotEmpty())
+        assertTrue(recipeWithDetails.records.isNotEmpty())
     }
 
     @Test
@@ -145,7 +145,7 @@ class RecipeDaoTest {
         val recipeWithDetails = recipeDao.getRecipeWithDetailsByRecipeId(1L).first()!!
 
         println(recipeWithDetails.records)
-        Assert.assertTrue(recipeWithDetails.records.size == 2)
+        assertTrue(recipeWithDetails.records.size == 2)
     }
 
     @Test

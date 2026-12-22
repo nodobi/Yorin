@@ -1,4 +1,3 @@
-import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
@@ -10,8 +9,12 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val localProperties = Properties()
-localProperties.load(FileInputStream(rootProject.file("local.properties")))
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) {
+        file.inputStream().use { load(it) }
+    }
+}
 
 android {
     namespace = libs.versions.namespace.get()
@@ -26,10 +29,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "RECIPE_API_KEY", localProperties["recipe.api.key"].toString())
-
-        buildConfigField("String", "supabaseUrl", localProperties["supabase.url"].toString())
-        buildConfigField("String", "supabaseKey", localProperties["supabase.key"].toString())
+        buildConfigField("String", "supabaseUrl", localProperties.getProperty("supabase.url", "\"\""))
+        buildConfigField("String", "supabaseKey", localProperties.getProperty("supabase.key", "\"\""))
     }
 
     buildTypes {
