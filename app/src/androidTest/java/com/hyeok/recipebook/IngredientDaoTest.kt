@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
@@ -52,15 +53,15 @@ class IngredientDaoTest {
     @Test
     fun 재료_로드_테스트() = runTest {
         val ingredient = db.ingredientDao().getIngredient(1).first()
-        assert(ingredient?.id == 1L)
-        assert(ingredient?.name == "김치")
+        assertEquals(1L, ingredient?.id)
+        assertEquals("김치", ingredient?.name)
     }
 
     @Test
     fun 모든_재료_로드_테스트() = runTest {
         val ingredients = db.ingredientDao().getAllIngredients().first()
 
-        assert(ingredients.size == 2)
+        assertEquals(2, ingredients.size)
     }
 
     @After
